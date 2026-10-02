@@ -1210,7 +1210,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
             <span style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Atenção</span>
           </div>
           <div style="background:#B91C1C;padding:10px 14px;font-size:11.5px;color:#fff;line-height:1.7;font-weight:500">
-            Simulação meramente estimativa. Score, renda, FGTS, CET, seguros e perfil de risco do cliente determinam as condições reais. Somente a análise de crédito do banco confirma aprovação e parcelas definitivas.
+            Simulação meramente estimativa. Score, renda, FGTS, CET, seguros e perfil de risco do cliente determinam as condições reais. Somente a análise de crédito do banco confirma aprovação e parcelas definitivas. <strong>Confira os dados com o seu banco ou envie seus dados para o seu corretor fazer uma análise de crédito personalizada.</strong>
           </div>
         </div>
       </div>
@@ -4776,7 +4776,18 @@ async function simDrawImage(r){
   rr(P,y,CW,ah,22);x.fillStyle='#FFF1C7';x.fill();x.lineWidth=3;x.strokeStyle='#E0A100';x.stroke();
   txt('⚠  '+aT,P+36,y+46,fnt(800,23),'#7A4B00','left','2px');
   var ay=y+86;al.forEach(function(t){txt(t,P+36,ay,fnt(500,21),'#5C3A00');ay+=31});
-  y+=ah+34;
+  y+=ah+28;
+
+  // faixa ATENÇÃO (igual à do simulador)
+  var rT='Simulação meramente estimativa. Score, renda, FGTS, CET, seguros e perfil de risco do cliente determinam as condições reais. Somente a análise de crédito do banco confirma aprovação e parcelas definitivas. Confira os dados com o seu banco ou envie seus dados para o seu corretor fazer uma análise de crédito personalizada.';
+  var rl=wrap(rT,fnt(500,20),CW-56),rh=60,rb=rl.length*30+40;
+  x.save();rr(P,y,CW,rh+rb,18);x.clip();
+  x.fillStyle='#DC2626';x.fillRect(P,y,CW,rh);x.fillStyle='#B91C1C';x.fillRect(P,y+rh,CW,rb);x.restore();
+  x.strokeStyle='#fff';x.lineWidth=3;x.lineJoin='round';x.beginPath();x.moveTo(P+37,y+17);x.lineTo(P+55,y+46);x.lineTo(P+19,y+46);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(P+37,y+26);x.lineTo(P+37,y+36);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(P+37,y+41,1.8,0,7);x.fill();
+  txt('ATENÇÃO',P+72,y+39,fnt(800,21),'#fff','left','1.5px');
+  var ry2=y+rh+36;rl.forEach(function(t){txt(t,P+28,ry2,fnt(500,20),'#fff');ry2+=30});
+  y+=rh+rb+34;
 
   // rodapé com logo sutil
   x.fillStyle=LN;x.fillRect(P,y,CW,1.5);
