@@ -1091,24 +1091,24 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
                 </div>
                 <div id="taxa-btn-padrao" onclick="selecionarTaxa('padrao')" style="flex:1;padding:9px 6px;border-radius:9px;border:1.5px solid #1E3A52;background:#EEF1F4;cursor:pointer;text-align:center;transition:all .15s">
                   <div style="font-size:9.5px;font-weight:700;color:#1E3A52;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Padrão ✓</div>
-                  <div style="font-size:15px;font-weight:700;color:#142A3D">0,91%</div>
+                  <div style="font-size:15px;font-weight:700;color:#142A3D">0,95%</div>
                   <div style="font-size:9px;color:#6B7280;margin-top:1px">a.m.</div>
                 </div>
                 <div id="taxa-btn-conservador" onclick="selecionarTaxa('conservador')" style="flex:1;padding:9px 6px;border-radius:9px;border:1.5px solid #E5E7EB;background:#fff;cursor:pointer;text-align:center;transition:all .15s">
                   <div style="font-size:9.5px;font-weight:700;color:#4B5563;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Conservador</div>
-                  <div style="font-size:15px;font-weight:700;color:#374151">1,00%</div>
+                  <div style="font-size:15px;font-weight:700;color:#374151">1,05%</div>
                   <div style="font-size:9px;color:#9CA3AF;margin-top:1px">a.m.</div>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px">
                 <label style="font-size:11px;color:#6B7280;white-space:nowrap;margin-bottom:0">Taxa manual (% a.m.):</label>
-                <input class="fi" id="sim-taxa-manual" type="number" step="any" min="0.01" max="5" placeholder="Ex: 0,9500" oninput="selecionarTaxa('manual')" style="flex:1;padding:7px 10px;font-size:12.5px">
+                <input class="fi" id="sim-taxa-manual" type="number" step="0.0001" min="0.01" max="5" placeholder="Ex: 0,9500" oninput="selecionarTaxa('manual')" style="flex:1;padding:7px 10px;font-size:12.5px">
               </div>
             </div>
             <div class="fg" style="margin-bottom:0">
               <label>Prazo</label>
               <div style="display:flex;align-items:center;gap:8px">
-                <input class="fi" id="sim-prazo" type="number" min="12" max="420" step="1" placeholder="Ex: 360" oninput="calcSimulador()" style="flex:1;padding:7px 10px;font-size:12.5px">
+                <input class="fi" id="sim-prazo" type="number" min="12" max="420" step="12" placeholder="Ex: 360" oninput="calcSimulador()" style="flex:1;padding:7px 10px;font-size:12.5px">
                 <span style="font-size:11px;color:#9CA3AF;white-space:nowrap">meses</span>
                 <button onclick="resetPrazoAuto()" style="font-size:10px;padding:5px 10px;border-radius:6px;border:1px solid #E5E7EB;background:#F8FAFC;color:#374151;cursor:pointer;white-space:nowrap">↺ Auto</button>
               </div>
@@ -1146,25 +1146,29 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
               <div style="background:linear-gradient(135deg,#374151,#4B5563);padding:16px 20px"><div style="font-size:14px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px">Tabela PRICE</div><div style="font-size:11px;color:rgba(255,255,255,.7)">Sistema Francês de Amortização</div></div>
               <div style="padding:18px 20px">
                 <div style="background:#F3F4F6;border:1px solid #D1D5DB;border-radius:10px;padding:20px;text-align:center;margin-bottom:14px">
-                  <div style="font-size:11px;font-weight:700;color:#4B5563;text-transform:uppercase;margin-bottom:8px">1ª Parcela Mensal</div>
+                  <div style="font-size:11px;font-weight:700;color:#4B5563;text-transform:uppercase;margin-bottom:8px">Parcela Fixa Mensal</div>
                   <div id="price-pmt" style="font-size:30px;font-weight:700;color:#374151">—</div>
-                  <div style="font-size:11px;color:#6B7280;margin-top:6px">última parcela: <span id="price-pn" style="font-weight:700">—</span></div>
                 </div>
               </div>
             </div>
           </div>
-          <div class="card" style="padding:14px 22px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-            <div style="font-size:13px;font-weight:700;color:#111827">📊 Taxa utilizada na estimativa</div>
-            <span id="cmp-taxa-label" style="color:#374151;font-size:14px;font-weight:700">—</span>
+          <div class="card" style="padding:18px 22px;margin-bottom:16px">
+            <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:14px;display:flex;align-items:center;gap:6px">📊 Comparativo SAC × PRICE</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+              <div class="d-field" style="text-align:center"><label>Taxa</label><span id="cmp-taxa-label" style="color:#374151;font-size:13px">—</span></div>
+              <div class="d-field" style="text-align:center"><label>Total SAC</label><span id="cmp-sac-total" style="color:#1E3A52;font-weight:700">—</span></div>
+              <div class="d-field" style="text-align:center"><label>Total PRICE</label><span id="cmp-price-total" style="color:#4B5563;font-weight:700">—</span></div>
+              <div class="d-field" style="text-align:center"><label>Economia SAC</label><span id="cmp-economia" style="color:#374151;font-weight:700">—</span></div>
+            </div>
           </div>
           <!-- SCRIPT -->
           <!-- AVISO DE ESTIMATIVA -->
-          <div style="background:#FFF7E0;border:2px solid #E0A100;border-radius:12px;padding:16px 20px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start">
+          <div style="background:#F3F4F6;border:1px solid #D1D5DB;border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start">
             <div style="font-size:20px;flex-shrink:0;margin-top:1px">⚠️</div>
             <div>
-              <div style="font-size:14px;font-weight:800;color:#7A4B00;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px">Valores aproximados — não são valores concretos</div>
-              <div style="font-size:12.5px;color:#5C3A00;line-height:1.7">
-                Esta simulação usa <strong>médias de mercado</strong> e serve apenas para dar uma <strong>ideia próxima</strong> do valor da parcela. Existem muitas variáveis que podem alterar o resultado: <strong>taxa de juros, banco escolhido, seguros, tarifas, idade, score de crédito, renda comprovada, FGTS, CET, composição de renda e perfil de risco do cliente.</strong> Não representa aprovação nem condições finais.
+              <div style="font-size:13px;font-weight:700;color:#374151;margin-bottom:5px">Estimativa — não representa aprovação ou condições finais</div>
+              <div style="font-size:12px;color:#1F2937;line-height:1.7">
+                Esta simulação é uma <strong>referência de mercado</strong> e pode não refletir as condições reais de aprovação. O resultado final depende de fatores individuais analisados pelo banco: <strong>score de crédito, renda comprovada, FGTS, CET, seguros, composição de renda e perfil de risco do cliente.</strong>
               </div>
               <div style="margin-top:10px;padding:8px 12px;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:8px;font-size:11.5px;color:#1F2937;font-weight:600;display:flex;align-items:center;gap:7px">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#374151" stroke-width="2.2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
@@ -1179,7 +1183,6 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
             </div>
             <div id="sim-save-ok" style="display:none;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:8px;padding:8px 12px;font-size:12px;color:#374151;margin-bottom:8px">✓ Simulação salva na ficha do cliente!</div>
             <button class="bp" onclick="gerarScriptSimulacao()" style="background:#374151;box-shadow:none;font-size:12px">Gerar script</button>
-            <button class="bp" onclick="simGerarImagem()" style="margin-left:6px;font-size:12px">🖼 Gerar imagem</button>
           </div>
           <div id="sim-script-box" style="display:none;margin-top:12px;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:10px;padding:16px 18px">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -1187,17 +1190,6 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
               <button class="bs" id="sim-script-copy-btn" onclick="copiarScriptSimulacao()" style="font-size:11px;padding:5px 12px">Copiar</button>
             </div>
             <pre id="sim-script-texto" style="font-size:12.5px;color:#111827;white-space:pre-wrap;font-family:inherit;line-height:1.8;margin:0"></pre>
-          </div>
-          <div id="sim-img-box" style="display:none;margin-top:12px;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:10px;padding:16px 18px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-              <span style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.5px">Imagem gerada</span>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <button class="bs" onclick="simBaixarImagem()" style="font-size:11px;padding:5px 12px">⬇ Baixar imagem</button>
-                <button class="bs" onclick="simCopiarImagem()" style="font-size:11px;padding:5px 12px">Copiar imagem</button>
-                <button class="bs" onclick="simCompartilharImagem()" style="font-size:11px;padding:5px 12px">Compartilhar</button>
-              </div>
-            </div>
-            <img id="sim-img-prev" alt="Simulação de financiamento" style="width:100%;max-width:440px;display:block;margin:0 auto;border-radius:12px;border:1px solid #E5E7EB">
           </div>
         </div>
         <div id="sim-empty" style="padding:48px;text-align:center;color:#9CA3AF">
@@ -1210,7 +1202,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
             <span style="font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.5px">Atenção</span>
           </div>
           <div style="background:#B91C1C;padding:10px 14px;font-size:11.5px;color:#fff;line-height:1.7;font-weight:500">
-            Simulação meramente estimativa. Score, renda, FGTS, CET, seguros e perfil de risco do cliente determinam as condições reais. Somente a análise de crédito do banco confirma aprovação e parcelas definitivas. <strong>Confira os dados com o seu banco ou envie seus dados para o seu corretor fazer uma análise de crédito personalizada.</strong>
+            Simulação meramente estimativa. Score, renda, FGTS, CET, seguros e perfil de risco do cliente determinam as condições reais. Somente a análise de crédito do banco confirma aprovação e parcelas definitivas.
           </div>
         </div>
       </div>
@@ -2165,20 +2157,20 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
             </div>
             <div id="ms-taxa-btn-padrao" onclick="msSelecionarTaxa('padrao')" style="flex:1;padding:9px 4px;border-radius:9px;border:1.5px solid #000;background:#F3F4F6;text-align:center">
               <div style="font-size:9px;font-weight:700;color:#1E3A52;text-transform:uppercase">Padrão ✓</div>
-              <div style="font-size:14px;font-weight:700;color:#142A3D">0,91%</div>
+              <div style="font-size:14px;font-weight:700;color:#142A3D">0,95%</div>
             </div>
             <div id="ms-taxa-btn-conservador" onclick="msSelecionarTaxa('conservador')" style="flex:1;padding:9px 4px;border-radius:9px;border:1.5px solid #E5E7EB;background:#fff;text-align:center">
               <div style="font-size:9px;font-weight:700;color:#4B5563;text-transform:uppercase">Conserv.</div>
-              <div style="font-size:14px;font-weight:700;color:#374151">1,00%</div>
+              <div style="font-size:14px;font-weight:700;color:#374151">1,05%</div>
             </div>
           </div>
-          <input class="mfg-input" id="ms-taxa-manual" type="number" step="any" min="0.01" max="5" placeholder="Ou digite uma taxa manual (% a.m.)" oninput="msSelecionarTaxa('manual')">
+          <input class="mfg-input" id="ms-taxa-manual" type="number" step="0.0001" min="0.01" max="5" placeholder="Ou digite uma taxa manual (% a.m.)" oninput="msSelecionarTaxa('manual')">
         </div>
 
         <div class="mfg" style="margin-bottom:0">
           <label>Prazo (meses)</label>
           <div style="display:flex;gap:8px">
-            <input class="mfg-input" id="ms-prazo" type="number" min="12" max="420" step="1" placeholder="Ex: 360" oninput="msCalcSimulador()">
+            <input class="mfg-input" id="ms-prazo" type="number" min="12" max="420" step="12" placeholder="Ex: 360" oninput="msCalcSimulador()">
             <button onclick="msResetPrazoAuto()" style="flex-shrink:0;font-size:11px;padding:0 14px;border-radius:9px;border:1.5px solid #E5E7EB;background:#F8FAFC;color:#374151;cursor:pointer;font-family:inherit">↺ Auto</button>
           </div>
           <div id="ms-prazo-hint" style="font-size:10.5px;color:#9CA3AF;margin-top:5px;display:none"></div>
@@ -2207,28 +2199,23 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
           </div>
         </div>
         <div class="mcard" style="cursor:default">
-          <div style="font-size:12.5px;font-weight:700;color:#111827;margin-bottom:10px">Tabela PRICE (amortização francesa)</div>
+          <div style="font-size:12.5px;font-weight:700;color:#111827;margin-bottom:10px">Tabela PRICE (parcela fixa)</div>
           <div style="background:#F3F4F6;border:1px solid #D1D5DB;border-radius:10px;padding:16px;text-align:center">
-            <div style="font-size:10px;font-weight:700;color:#4B5563;text-transform:uppercase;margin-bottom:6px">1ª parcela mensal</div>
+            <div style="font-size:10px;font-weight:700;color:#4B5563;text-transform:uppercase;margin-bottom:6px">Parcela fixa mensal</div>
             <div id="ms-price-pmt" style="font-size:24px;font-weight:700;color:#374151">—</div>
-            <div style="font-size:10.5px;color:#6B7280;margin-top:5px">última parcela: <span id="ms-price-pn" style="font-weight:700">—</span></div>
           </div>
         </div>
         <div class="mcard" style="cursor:default">
+          <div style="font-size:12.5px;font-weight:700;color:#111827;margin-bottom:10px">📊 Comparativo SAC × PRICE</div>
           <div class="msim-linha"><span class="l">Taxa utilizada</span><span class="v" id="ms-cmp-taxa">—</span></div>
-        </div>
-        <div style="background:#FFF7E0;border:2px solid #E0A100;border-radius:12px;padding:12px 14px;margin-bottom:10px">
-          <div style="font-size:12px;font-weight:800;color:#7A4B00;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">⚠ Valores aproximados</div>
-          <div style="font-size:11.5px;color:#5C3A00;line-height:1.6">Esta simulação usa <strong>médias de mercado</strong> e serve apenas para dar uma <strong>ideia próxima</strong>. Taxa, seguros, tarifas, idade, renda, score, FGTS e o banco escolhido podem alterar bastante o valor da parcela. <strong>Não são valores concretos nem garantia de aprovação.</strong></div>
+          <div class="msim-linha"><span class="l">Total pago (SAC)</span><span class="v blue" id="ms-cmp-sac-total">—</span></div>
+          <div class="msim-linha"><span class="l">Total pago (PRICE)</span><span class="v" id="ms-cmp-price-total">—</span></div>
+          <div class="msim-linha"><span class="l">Economia com SAC</span><span class="v" id="ms-cmp-economia">—</span></div>
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:10px">
           <button onclick="msCopiarSimulacao()" id="ms-btn-copiar" style="flex:1;padding:11px;border-radius:10px;border:1.5px solid #E5E7EB;background:#F8FAFC;color:#374151;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">📋 Copiar simulação</button>
           <button onclick="msCompartilharWhatsApp()" style="flex:1;padding:11px;border-radius:10px;border:none;background:#059669;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>WhatsApp</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:10px">
-          <button onclick="simBaixarImagem('m')" style="flex:1;padding:11px;border-radius:10px;border:1.5px solid #E5E7EB;background:#F8FAFC;color:#374151;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">⬇️ Baixar imagem</button>
-          <button onclick="simCompartilharImagem('m')" style="flex:1;padding:11px;border-radius:10px;border:none;background:#0047FD;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit">📤 Enviar imagem</button>
         </div>
       </div>
 
@@ -4556,7 +4543,7 @@ function agCalNext(){if(agCalMonth===11){agCalMonth=0;agCalYear++;}else agCalMon
 
 // ── SIMULADOR ──
 let simTaxaCenario = 'padrao'; // 'otimista' | 'padrao' | 'conservador' | 'manual'
-const SIM_TAXAS = { otimista: 0.85, padrao: 0.9104931, conservador: 1.00 };
+const SIM_TAXAS = { otimista: 0.85, padrao: 0.95, conservador: 1.05 };
 
 function selecionarTaxa(cenario){
   simTaxaCenario = cenario;
@@ -4585,7 +4572,14 @@ function getSimTaxa(){
     const v = parseFloat((document.getElementById('sim-taxa-manual')?.value||'').replace(',','.'));
     return isNaN(v) || v <= 0 ? null : v;
   }
-  return SIM_TAXAS[simTaxaCenario] || 0.9104931;
+  return SIM_TAXAS[simTaxaCenario] || 0.95;
+}
+
+function calcPrazoAuto(nascStr){
+  if(!nascStr) return null;
+  const idade = calcIdade(nascStr);
+  if(isNaN(idade) || idade >= 80) return null;
+  return Math.min(80 - idade, 35) * 12;
 }
 
 function resetPrazoAuto(){
@@ -4605,243 +4599,7 @@ function pmtCalc(pv,i,n){return pv*(i*Math.pow(1+i,n))/(Math.pow(1+i,n)-1);}
 function sacP1(pv,i,n){return pv/n+pv*i;}
 function sacTotal(pv,i,n){const a=pv/n;return n*a+i*pv*(n+1)/2;}
 
-// ── MOTOR DE FINANCIAMENTO POR BANCO ──
-// Perfil único de mercado (SAC e PRICE com seguros e tarifa estimados).
-// taxa: % a.m. sugerida (null = usa os cenários); dfi: fração do valor do imóvel por mês; tarifa: R$/mês;
-// basis: MIP sobre o saldo 'after' (depois da amortização do mês) ou 'before' (antes); lastIns: seguros também na última parcela;
-// ato: parcela de seguros paga na contratação (entra no total pago); off: 1ª parcela no mês seguinte (1) ou no mês da simulação (0);
-// maxM: idade em meses + prazo; mes: idade pelo mês de aniversário; exact: saldo e amortização sem arredondar a cada mês.
-var simLastD=null, simLastM=null, simBanco='caixa';
-function simR2(x){return Math.round(x*100)/100}
-function simMipCaixa(a){
-  if(a>=76)return 0.5312; if(a>=71)return 0.4894; if(a>=66)return 0.3259; if(a>=61)return 0.2731;
-  var x=Math.max(a,25); return 0.012*Math.pow(0.2731/0.012,(x-25)/(63-25));
-}
-function simAgeAt(nasc,d){var a=d.getFullYear()-nasc.getFullYear();if(d.getMonth()<nasc.getMonth()||(d.getMonth()===nasc.getMonth()&&d.getDate()<nasc.getDate()))a--;return a}
-function simAgeAtM(nasc,d){return d.getFullYear()-nasc.getFullYear()-(d.getMonth()<nasc.getMonth()?1:0)}
-var SIM_BANKS={
-  caixa:{nome:'Caixa',taxa:null,dfi:0.000066,tarifa:25,basis:'after',lastIns:false,ato:false,off:1,maxM:965,mes:false,mip:simMipCaixa,maxTxt:'80 anos e 5 meses',
-    info:'MIP por idade (calibrado de 61 a 80 anos), DFI de 0,0066% do imóvel por mês e tarifa de R$ 25.'}
-};
-function simBankNow(){return SIM_BANKS[simBanco]||SIM_BANKS.caixa}
-function simAgeMonths(nascStr){
-  if(!nascStr)return NaN; var h=new Date(), d=new Date(nascStr+'T12:00:00'); if(isNaN(d.getTime()))return NaN;
-  var m=(h.getFullYear()-d.getFullYear())*12+h.getMonth()-d.getMonth(); if(h.getDate()<d.getDate())m--; return m;
-}
-function simSched(opt){ // sistema PRICE|SAC
-  var bk=opt.bk||SIM_BANKS.caixa;
-  var pv=opt.saldo,i=opt.i,n=opt.n,out=[],s=pv,tot=0;
-  var pm=opt.sis==='PRICE'?simR2(pv*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1)):0, am=bk.exact?pv/n:simR2(pv/n);
-  var ageF=bk.mes?simAgeAtM:simAgeAt, dfiV=simR2(opt.valor*bk.dfi), ato=0;
-  for(var k=1;k<=n;k++){
-    var d=new Date(opt.start.getFullYear(),opt.start.getMonth()+k-1+bk.off,opt.start.getDate());
-    var juros=simR2(s*i),prest,saldoN;
-    if(k===n){prest=simR2(s+juros);saldoN=0}
-    else if(opt.sis==='PRICE'){prest=pm;saldoN=bk.exact?s*(1+i)-prest:simR2(s*(1+i)-prest)}
-    else{prest=simR2(am+juros);saldoN=bk.exact?s-am:simR2(s-am)}
-    var rate=bk.mip(ageF(opt.nasc,d),(d.getMonth()-opt.nasc.getMonth()+12)%12);
-    if(k===1&&bk.ato)ato=simR2(pv*rate/100)+dfiV;
-    var base=bk.basis==='before'?s:saldoN, noIns=(k===n&&!bk.lastIns);
-    var mip=noIns?0:simR2(base*rate/100), dfi=noIns?0:dfiV, enc=simR2(prest+mip+dfi+bk.tarifa);
-    out.push({k:k,prest:prest,mip:mip,dfi:dfi,enc:enc,saldo:simR2(saldoN)});tot+=enc;s=saldoN;
-  }
-  return {rows:out,tot:simR2(tot+ato),ato:ato,first:out[0],last:out[n-1]};
-}
-function calcPrazoAuto(nascStr){
-  if(!nascStr) return null;
-  var bk=simBankNow(), m=simAgeMonths(nascStr);
-  if(isNaN(m)||m<0||m>=bk.maxM) return null;
-  return Math.min(bk.maxM-m,420);
-}
-function simClampPrazo(p,nasc,inel){
-  if(inel||!(p>0)) return 0;
-  return Math.min(p, calcPrazoAuto(nasc)||420, 420);
-}
-function simCalcular(o){
-  var bk=simBankNow(), i=o.taxa/100, pv=o.valor-o.entrada, n=o.n;
-  var base={saldo:pv,i:i,n:n,start:new Date(),nasc:new Date(o.nasc+'T12:00:00'),valor:o.valor,bk:bk};
-  var SS=simSched(Object.assign({sis:'SAC'},base)), SP=simSched(Object.assign({sis:'PRICE'},base));
-  return {banco:simBanco,bancoNome:bk.nome,tarifa:bk.tarifa,ato:SS.ato,valor:o.valor,entrada:o.entrada,entradaPct:o.entrada/o.valor*100,saldo:pv,idade:o.idade,n:n,taxa:o.taxa,
-    sac:{p1:SS.first.enc,pN:SS.last.enc,pm:(SS.tot-SS.ato)/n,tot:SS.tot},
-    price:{p1:SP.first.enc,pN:SP.last.enc,tot:SP.tot},
-    economia:SP.tot-SS.tot};
-}
-function simNotaBanco(r){
-  return 'Estimativa com médias de mercado. Parcelas incluem seguros (MIP e DFI) e tarifa de administração estimados.';
-}
-function simSyncBancoUI(){
-  var bk=simBankNow();
-  ['sim-banco','ms-banco'].forEach(function(id){var e=document.getElementById(id);if(e)e.value=simBanco;});
-  ['sim-banco-info','ms-banco-info'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=bk.info;});
-}
-function simSelecionarBanco(k){
-  simBanco=SIM_BANKS[k]?k:'caixa';
-  var bk=simBankNow();
-  simSyncBancoUI();
-  if(bk.taxa==null){
-    msSelecionarTaxa('padrao',true); selecionarTaxa('padrao');
-  }else{
-    var a=document.getElementById('sim-taxa-manual'), b=document.getElementById('ms-taxa-manual');
-    if(a)a.value=String(bk.taxa); if(b)b.value=String(bk.taxa);
-    msSelecionarTaxa('manual',true); selecionarTaxa('manual');
-  }
-  [['sim-nasc','sim-prazo'],['ms-nasc','ms-prazo']].forEach(function(p){
-    var n=document.getElementById(p[0]), z=document.getElementById(p[1]); if(!n||!z||!n.value)return;
-    var auto=calcPrazoAuto(n.value), cur=parseInt(z.value,10);
-    if(auto&&(!cur||cur>auto))z.value=auto;
-  });
-  calcSimulador(); msCalcSimulador();
-}
-function simBuildText(r){
-  var f=function(v){return toBRL(v)};
-  var anos=(Math.round(r.n/12*10)/10).toLocaleString('pt-BR');
-  return [
-    '🏠 *Simulação de Financiamento Imobiliário*',
-    '',
-    '💰 Valor do imóvel: '+f(r.valor),
-    '💵 Entrada: '+f(r.entrada)+' ('+r.entradaPct.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%)',
-    '📉 Valor financiado: '+f(r.saldo),
-    '📅 Prazo: '+r.n+' meses ('+anos+' anos)',
-    '📊 Taxa: '+r.taxa.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})+'% a.m. + TR',
-    '',
-    '*SAC (parcelas decrescentes)*',
-    '1ª parcela: '+f(r.sac.p1),
-    'Última parcela: '+f(r.sac.pN),
-    'Parcela média: '+f(r.sac.pm),
-    '',
-    '*PRICE (amortização francesa)*',
-    '1ª parcela: '+f(r.price.p1),
-    'Última parcela: '+f(r.price.pN),
-    '',
-    '⚠️ *ATENÇÃO: valores aproximados*',
-    'Simulação com médias de mercado, apenas para dar uma ideia próxima. Muitas variáveis (taxa, banco, seguros, tarifas, idade, renda, score, FGTS) podem alterar o valor da parcela. Não são valores concretos nem garantia de aprovação.',
-    '',
-    'Simulação gerada por constante.pro'
-  ].join('\n');
-}
-
-// ── IMAGEM DA SIMULAÇÃO (layout moderno, paleta Constante.pro) ──
-async function simDrawImage(r){
-  try{await Promise.all([document.fonts.load('800 40px "Plus Jakarta Sans"'),document.fonts.load('700 24px "Plus Jakarta Sans"'),document.fonts.load('500 24px "Plus Jakarta Sans"')]);}catch(e){}
-  var FD='"Plus Jakarta Sans","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
-  var W=1080,P=56,CW=W-2*P;
-  var c=document.createElement('canvas');c.width=W;c.height=2600;
-  var x=c.getContext('2d');
-  var N0='#041225',N1='#142A3D',N2='#1E3A52',SL='#374151',GR='#4B5563',MU='#6B7280',LN='#E5E7EB',BG='#EEF1F4',BR='#0047FD';
-  var fnt=function(w,sz){return w+' '+sz+'px '+FD};
-  var rr=function(px,py,w,h,rad){x.beginPath();x.moveTo(px+rad,py);x.arcTo(px+w,py,px+w,py+h,rad);x.arcTo(px+w,py+h,px,py+h,rad);x.arcTo(px,py+h,px,py,rad);x.arcTo(px,py,px+w,py,rad);x.closePath()};
-  var txt=function(s,px,py,font,color,align,ls){x.font=font;x.fillStyle=color;x.textAlign=align||'left';x.textBaseline='alphabetic';if('letterSpacing' in x)x.letterSpacing=ls||'0px';x.fillText(s,px,py);if('letterSpacing' in x)x.letterSpacing='0px'};
-  var wrap=function(s,font,maxW){x.font=font;var w=s.split(' '),l=[],cur='';w.forEach(function(p){var n=cur?cur+' '+p:p;if(x.measureText(n).width>maxW&&cur){l.push(cur);cur=p}else cur=n});if(cur)l.push(cur);return l};
-  var card=function(px,py,w,h,fill){x.save();x.shadowColor='rgba(4,18,37,.10)';x.shadowBlur=28;x.shadowOffsetY=10;rr(px,py,w,h,26);x.fillStyle=fill||'#fff';x.fill();x.restore();rr(px,py,w,h,26);x.strokeStyle=LN;x.lineWidth=1.5;x.stroke()};
-  var f0=function(v){return toBRL(v).replace(/,00$/,'')};
-  x.fillStyle=BG;x.fillRect(0,0,W,c.height);
-
-  // cabeçalho
-  var HH=340,g=x.createLinearGradient(0,0,W,HH);g.addColorStop(0,N0);g.addColorStop(1,N2);x.fillStyle=g;x.fillRect(0,0,W,HH);
-  x.fillStyle='rgba(255,255,255,.05)';x.beginPath();x.arc(W-90,40,230,0,7);x.fill();
-  x.fillStyle='rgba(255,255,255,.04)';x.beginPath();x.arc(W-330,HH+20,150,0,7);x.fill();
-  x.fillStyle=BR;rr(P,66,10,10,3);x.fill();
-  txt('SIMULAÇÃO DE FINANCIAMENTO',P+26,78,fnt(700,22),'rgba(255,255,255,.78)','left','4px');
-  var bn='ESTIMATIVA';x.font=fnt(700,20);var bw=x.measureText(bn).width+('letterSpacing' in x?0:0)+44;
-  rr(W-P-bw,52,bw,46,23);x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1.5;x.stroke();txt(bn,W-P-bw/2,83,fnt(700,20),'#fff','center','2px');
-  txt('Valor do imóvel',P,160,fnt(500,26),'rgba(255,255,255,.7)');
-  txt(f0(r.valor),P,262,fnt(800,100),'#fff');
-
-  // faixa de dados
-  var y=HH-52,sw=(CW-40)/3,sh=158;
-  var stats=[['ENTRADA',f0(r.entrada),r.entradaPct.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'% do valor'],['FINANCIADO',f0(r.saldo),'saldo a financiar'],['PRAZO',r.n+' meses',(Math.round(r.n/12*10)/10).toLocaleString('pt-BR')+' anos · '+r.taxa.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'% a.m.']];
-  stats.forEach(function(s,i){var sx=P+i*(sw+20);card(sx,y,sw,sh);txt(s[0],sx+26,y+46,fnt(700,18),MU,'left','2.5px');txt(s[1],sx+26,y+99,fnt(800,s[1].length>11?34:40),N1);txt(s[2],sx+26,y+134,fnt(500,19),MU)});
-  y+=sh+36;
-
-  // SAC e PRICE
-  var cw=(CW-24)/2,ch=370;
-  var plans=[
-    {t:'SAC',s:'parcelas decrescentes',c1:N1,c2:N2,p1:r.sac.p1,rows:[['Última parcela',r.sac.pN],['Parcela média',r.sac.pm]]},
-    {t:'PRICE',s:'amortização francesa + seguros',c1:SL,c2:GR,p1:r.price.p1,rows:[['Última parcela',r.price.pN]]}
-  ];
-  plans.forEach(function(p,i){
-    var px=P+i*(cw+24);card(px,y,cw,ch);
-    x.save();rr(px,y,cw,88,26);x.clip();var gg=x.createLinearGradient(px,y,px+cw,y+88);gg.addColorStop(0,p.c1);gg.addColorStop(1,p.c2);x.fillStyle=gg;x.fillRect(px,y,cw,88);x.restore();
-    txt(p.t,px+28,y+44,fnt(800,34),'#fff');txt(p.s,px+28,y+74,fnt(500,19),'rgba(255,255,255,.75)');
-    txt('1ª PARCELA',px+28,y+138,fnt(700,18),MU,'left','2.5px');
-    txt(toBRL(p.p1),px+28,y+200,fnt(800,toBRL(p.p1).length>11?46:52),N1);
-    var ry=y+246;p.rows.forEach(function(rw){x.fillStyle=LN;x.fillRect(px+28,ry-30,cw-56,1.5);txt(rw[0],px+28,ry+10,fnt(500,21),MU);txt(toBRL(rw[1]),px+cw-28,ry+10,fnt(700,23),N1,'right');ry+=58});
-  });
-  y+=ch+36;
-
-  // aviso em destaque
-  var aT='VALORES APROXIMADOS';
-  var aB='Simulação com médias de mercado, apenas para dar uma ideia próxima. Muitas variáveis podem alterar o valor da parcela: taxa de juros, banco, seguros, tarifas, idade, renda, score de crédito e FGTS. Não são valores concretos nem garantia de aprovação.';
-  var al=wrap(aB,fnt(500,21),CW-72),ah=70+al.length*31+22;
-  rr(P,y,CW,ah,22);x.fillStyle='#FFF1C7';x.fill();x.lineWidth=3;x.strokeStyle='#E0A100';x.stroke();
-  txt('⚠  '+aT,P+36,y+46,fnt(800,23),'#7A4B00','left','2px');
-  var ay=y+86;al.forEach(function(t){txt(t,P+36,ay,fnt(500,21),'#5C3A00');ay+=31});
-  y+=ah+28;
-
-  // faixa ATENÇÃO (igual à do simulador)
-  var rT='Simulação meramente estimativa. Score, renda, FGTS, CET, seguros e perfil de risco do cliente determinam as condições reais. Somente a análise de crédito do banco confirma aprovação e parcelas definitivas. Confira os dados com o seu banco ou envie seus dados para o seu corretor fazer uma análise de crédito personalizada.';
-  var rl=wrap(rT,fnt(500,20),CW-56),rh=60,rb=rl.length*30+40;
-  x.save();rr(P,y,CW,rh+rb,18);x.clip();
-  x.fillStyle='#DC2626';x.fillRect(P,y,CW,rh);x.fillStyle='#B91C1C';x.fillRect(P,y+rh,CW,rb);x.restore();
-  x.strokeStyle='#fff';x.lineWidth=3;x.lineJoin='round';x.beginPath();x.moveTo(P+37,y+17);x.lineTo(P+55,y+46);x.lineTo(P+19,y+46);x.closePath();x.stroke();
-  x.beginPath();x.moveTo(P+37,y+26);x.lineTo(P+37,y+36);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(P+37,y+41,1.8,0,7);x.fill();
-  txt('ATENÇÃO',P+72,y+39,fnt(800,21),'#fff','left','1.5px');
-  var ry2=y+rh+36;rl.forEach(function(t){txt(t,P+28,ry2,fnt(500,20),'#fff');ry2+=30});
-  y+=rh+rb+34;
-
-  // rodapé com logo sutil
-  x.fillStyle=LN;x.fillRect(P,y,CW,1.5);
-  var hoje=new Date().toLocaleDateString('pt-BR');
-  txt('Estimativa gerada em '+hoje,P,y+52,fnt(500,19),MU);
-  var lg=document.querySelector('#login-screen .lg-logo img.lg-logo-l');
-  txt('feito com',P+CW-262,y+52,fnt(500,17),'rgba(107,114,128,.8)','right');
-  if(lg&&lg.complete&&lg.naturalWidth){
-    var sx=lg.naturalWidth*0.0393,sy=lg.naturalHeight*0.325,sW=lg.naturalWidth*0.921,sH=lg.naturalHeight*0.371,lh=27,lw=lh*sW/sH;
-    x.save();x.globalAlpha=0.38;x.drawImage(lg,sx,sy,sW,sH,P+CW-lw,y+28,lw,lh);x.restore();
-  }else{
-    txt('Constante.pro',P+CW,y+52,fnt(800,22),'rgba(107,114,128,.7)','right');
-  }
-  y+=96;
-
-  var o=document.createElement('canvas');o.width=W;o.height=Math.ceil(y);o.getContext('2d').drawImage(c,0,0,W,o.height,0,0,W,o.height);
-  return o;
-}
-function simImgNome(){return 'simulacao-financiamento-'+new Date().toISOString().slice(0,10)+'.png'}
-function simImgBlob(src){
-  var r=src==='m'?simLastM:simLastD;
-  if(!r){msMostrarToast('Preencha a simulação primeiro');return Promise.resolve(null);}
-  return simDrawImage(r).then(function(cv){return new Promise(function(res){cv.toBlob(res,'image/png')})});
-}
-function simBaixarBlob(b){
-  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=simImgNome();document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
-}
-async function simBaixarImagem(src){var b=await simImgBlob(src);if(!b)return;simBaixarBlob(b);msMostrarToast('✓ Imagem baixada');}
-async function simCompartilharImagem(src){
-  var b=await simImgBlob(src);if(!b)return;var f=null;
-  try{f=new File([b],simImgNome(),{type:'image/png'})}catch(e){}
-  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
-  else{simBaixarBlob(b);msMostrarToast('✓ Imagem baixada. Anexe no WhatsApp.');}
-}
-async function simCopiarImagem(src){
-  var b=await simImgBlob(src);if(!b)return;
-  if(navigator.clipboard&&window.ClipboardItem&&window.isSecureContext){
-    try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);msMostrarToast('✓ Imagem copiada. Cole no WhatsApp.');return;}catch(e){}
-  }
-  simBaixarBlob(b);msMostrarToast('✓ Imagem baixada');
-}
-async function simGerarImagem(){
-  var r=simLastD;if(!r)return;
-  var cv=await simDrawImage(r);
-  var im=document.getElementById('sim-img-prev');if(im)im.src=cv.toDataURL('image/png');
-  var bx=document.getElementById('sim-img-box');if(bx)bx.style.display='block';
-}
-
-
-simSyncBancoUI();
-
 function resetSimulador(){
-  simBanco='caixa';simSyncBancoUI();
   ['sim-valor','sim-nasc','sim-entrada','sim-prazo','sim-taxa-manual'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
   simTaxaCenario = 'padrao';
   selecionarTaxa('padrao');
@@ -4849,11 +4607,10 @@ function resetSimulador(){
   const sr=document.getElementById('sim-resumo');if(sr)sr.style.display='block';
   const se=document.getElementById('sim-empty');if(se)se.style.display='block';
   const hint=document.getElementById('sim-prazo-hint');if(hint)hint.style.display='none';
-  ['r-imovel','r-entrada-pct','r-entrada-val','r-saldo','r-idade','r-prazo','sac-p1','sac-pn','sac-pm','price-pmt','price-pn',].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='—';});
+  ['r-imovel','r-entrada-pct','r-entrada-val','r-saldo','r-idade','r-prazo','sac-p1','sac-pn','sac-pm','price-pmt','cmp-sac-total','cmp-price-total','cmp-economia'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='—';});
 }
 
 function calcSimulador(){
-  simLastD=null;{const bx=document.getElementById('sim-img-box');if(bx)bx.style.display='none';}
   const valStr=(document.getElementById('sim-valor')||{}).value||'';const nascStr=(document.getElementById('sim-nasc')||{}).value||'';const entStr=(document.getElementById('sim-entrada')||{}).value||'';
   const valorImovel=parseBRL(valStr);const entradaVal=parseBRL(entStr);
   const valErr=document.getElementById('sim-val-err');const nascErr=document.getElementById('sim-nasc-err');const entErr=document.getElementById('sim-ent-err');
@@ -4873,12 +4630,11 @@ function calcSimulador(){
 
   if(!valStr||valorImovel<=0||!nascStr||nascInvalida||!entStr||entradaVal<=0||entradaVal>=valorImovel){const sres=document.getElementById('sim-resultados');if(sres)sres.style.display='none';const se=document.getElementById('sim-empty');if(se)se.style.display='block';return;}
 
-  const pct=Math.round(entradaVal/valorImovel*10000)/100;const idade=calcIdade(nascStr);const ineligivel=simAgeMonths(nascStr)>=simBankNow().maxM;const saldo=valorImovel-entradaVal;
+  const pct=Math.round(entradaVal/valorImovel*10000)/100;const idade=calcIdade(nascStr);const ineligivel=idade>=80;const saldo=valorImovel-entradaVal;
 
   // Prazo: usa campo manual se preenchido, senão auto pela idade
   const prazoInp = document.getElementById('sim-prazo');
-  const prazoMeses = simClampPrazo(prazoInp && parseInt(prazoInp.value) > 0 ? parseInt(prazoInp.value) : (ineligivel ? 0 : calcPrazoAuto(nascStr) || 0), nascStr, ineligivel);
-  if(prazoInp && prazoMeses>0 && parseInt(prazoInp.value)>prazoMeses) prazoInp.value=prazoMeses;
+  const prazoMeses = prazoInp && parseInt(prazoInp.value) > 0 ? parseInt(prazoInp.value) : (ineligivel ? 0 : calcPrazoAuto(nascStr) || 0);
   const prazoAnos = Math.round(prazoMeses/12*10)/10;
 
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
@@ -4891,8 +4647,8 @@ function calcSimulador(){
   const i = taxaPerc / 100;
   const n=prazoMeses;const pv=saldo;
   if(n <= 0) return;
-  const R=simCalcular({taxa:taxaPerc,valor:valorImovel,entrada:entradaVal,nasc:nascStr,idade:idade,n:n});simLastD=R;
-  set('sac-p1',toBRL(R.sac.p1));set('sac-pn',toBRL(R.sac.pN));set('sac-pm',toBRL(R.sac.pm));set('price-pmt',toBRL(R.price.p1));set('price-pn',toBRL(R.price.pN));set('cmp-taxa-label',taxaPerc.toFixed(4).replace('.',',')+' % a.m.');
+  const pmt=pmtCalc(pv,i,n);const totalPrice=pmt*n;const p1=sacP1(pv,i,n);const amort=pv/n;const pN=amort+(pv-amort*(n-1))*i;const pm=(p1+pN)/2;const totalSac=sacTotal(pv,i,n);
+  set('sac-p1',toBRL(p1));set('sac-pn',toBRL(pN));set('sac-pm',toBRL(pm));set('price-pmt',toBRL(pmt));set('cmp-taxa-label',taxaPerc.toFixed(4).replace('.',',')+' % a.m.');set('cmp-sac-total',toBRL(totalSac));set('cmp-price-total',toBRL(totalPrice));set('cmp-economia',toBRL(totalPrice-totalSac));
   const sres=document.getElementById('sim-resultados');if(sres)sres.style.display='block';
 }
 
@@ -5244,15 +5000,39 @@ function salvarSimulacaoParaLead(){
   const sacP1=document.getElementById('sac-p1')?.textContent||'—';
   const pricePmt=document.getElementById('price-pmt')?.textContent||'—';
   const taxa=document.getElementById('cmp-taxa-label')?.textContent||'—';
-  const desc=`Simulação (estimativa): ${valor} · Entrada: ${entrada} · Taxa: ${taxa} · Prazo: ${prazo} · SAC 1ª parcela: ${sacP1} · PRICE 1ª parcela: ${pricePmt}`;
+  const desc=`Simulação: ${valor} · Entrada: ${entrada} · Taxa: ${taxa} · Prazo: ${prazo} · SAC 1ª parcela: ${sacP1} · PRICE: ${pricePmt}`;
   if(!lead.interacoes)lead.interacoes=[];lead.interacoes.unshift({tipo:'Simulação',dt:TODAY_ISO+' '+(new Date().toTimeString().slice(0,5)),resultado:'Simulação salva',desc});
   lead.historico.unshift({d:today(),t:'Simulação financeira salva'});
   gsSaveLeads();
   const ok=document.getElementById('sim-save-ok');if(ok){ok.style.display='block';setTimeout(()=>ok.style.display='none',3000);}
 }
 function gerarScriptSimulacao(){
-  if(!simLastD) return;
-  document.getElementById('sim-script-texto').textContent = simBuildText(simLastD);
+  const g = id => { const el = document.getElementById(id); return el ? el.textContent.trim() : '—'; };
+  const imovel    = g('r-imovel');
+  const entVal    = g('r-entrada-val');
+  const entPct    = g('r-entrada-pct');
+  const saldo     = g('r-saldo');
+  const prazo     = g('r-prazo');
+  const pricePmt  = g('price-pmt');
+  const priceTotal= g('cmp-price-total');
+  const sacP1     = g('sac-p1');
+  const sacTotal  = g('cmp-sac-total');
+  const economia  = g('cmp-economia');
+  const taxaLabel = g('cmp-taxa-label');
+  const prazoAnos = (prazo.includes('anos') ? prazo.split('anos')[0].split('(')[1].trim() : prazo) + ' anos';
+  const cenarioLabel = {otimista:'Otimista (0,85%)', padrao:'Padrão (0,95%)', conservador:'Conservador (1,05%)', manual:'Taxa manual'}[simTaxaCenario] || '';
+
+  const script =
+`Imóvel: ${imovel}
+Entrada: ${entVal} (${entPct})
+Financiado: ${saldo} — ${cenarioLabel} (${taxaLabel}) — ${prazoAnos}
+
+PRICE: ${pricePmt}/mês fixo — Total: ${priceTotal}
+SAC: começa em ${sacP1}, cai todo mês — Total: ${sacTotal}
+
+SAC economiza ${economia} no total.`;
+
+  document.getElementById('sim-script-texto').textContent = script;
   document.getElementById('sim-script-box').style.display = 'block';
   document.getElementById('sim-script-copy-btn').textContent = 'Copiar';
 }
@@ -6328,7 +6108,7 @@ function msGetTaxa(){
     const v = parseFloat((document.getElementById('ms-taxa-manual')||{}).value.replace(',','.'));
     return isNaN(v) || v <= 0 ? null : v;
   }
-  return SIM_TAXAS[msTaxaCenario] || 0.9104931;
+  return SIM_TAXAS[msTaxaCenario] || 0.95;
 }
 function msResetPrazoAuto(){
   const nascStr = (document.getElementById('ms-nasc')||{}).value||'';
@@ -6340,16 +6120,14 @@ function msResetPrazoAuto(){
   msCalcSimulador();
 }
 function msResetSimulador(){
-  simBanco='caixa';simSyncBancoUI();
   ['ms-valor','ms-nasc','ms-entrada','ms-prazo','ms-taxa-manual'].forEach(function(id){ const e=document.getElementById(id); if(e) e.value=''; });
   msSelecionarTaxa('padrao', true);
   ['ms-val-err','ms-nasc-err','ms-ent-err','ms-ineligivel','ms-resultados'].forEach(function(id){ const e=document.getElementById(id); if(e) e.style.display='none'; });
   const src = document.getElementById('ms-resumo-card'); if(src) src.style.display='none';
   const hint = document.getElementById('ms-prazo-hint'); if(hint) hint.style.display='none';
-  ['ms-r-imovel','ms-r-entrada-pct','ms-r-entrada-val','ms-r-saldo','ms-r-idade','ms-r-prazo','ms-sac-p1','ms-sac-pn','ms-sac-pm','ms-price-pmt','ms-price-pn','ms-cmp-taxa',].forEach(function(id){ const e=document.getElementById(id); if(e) e.textContent='—'; });
+  ['ms-r-imovel','ms-r-entrada-pct','ms-r-entrada-val','ms-r-saldo','ms-r-idade','ms-r-prazo','ms-sac-p1','ms-sac-pn','ms-sac-pm','ms-price-pmt','ms-cmp-taxa','ms-cmp-sac-total','ms-cmp-price-total','ms-cmp-economia'].forEach(function(id){ const e=document.getElementById(id); if(e) e.textContent='—'; });
 }
 function msCalcSimulador(){
-  simLastM=null;
   const valStr=(document.getElementById('ms-valor')||{}).value||'';
   const nascStr=(document.getElementById('ms-nasc')||{}).value||'';
   const entStr=(document.getElementById('ms-entrada')||{}).value||'';
@@ -6379,11 +6157,10 @@ function msCalcSimulador(){
 
   const pct=Math.round(entradaVal/valorImovel*10000)/100;
   const idade=calcIdade(nascStr);
-  const ineligivel=simAgeMonths(nascStr)>=simBankNow().maxM;
+  const ineligivel=idade>=80;
   const saldo=valorImovel-entradaVal;
   const prazoInp = document.getElementById('ms-prazo');
-  const prazoMeses = simClampPrazo(prazoInp && parseInt(prazoInp.value) > 0 ? parseInt(prazoInp.value) : (ineligivel ? 0 : calcPrazoAuto(nascStr) || 0), nascStr, ineligivel);
-  if(prazoInp && prazoMeses>0 && parseInt(prazoInp.value)>prazoMeses) prazoInp.value=prazoMeses;
+  const prazoMeses = prazoInp && parseInt(prazoInp.value) > 0 ? parseInt(prazoInp.value) : (ineligivel ? 0 : calcPrazoAuto(nascStr) || 0);
   const prazoAnos = Math.round(prazoMeses/12*10)/10;
 
   const set=function(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; };
@@ -6403,18 +6180,44 @@ function msCalcSimulador(){
   const i = taxaPerc/100, n=prazoMeses, pv=saldo;
   if(n <= 0){ if(resultados) resultados.style.display='none'; return; }
 
-  const R=simCalcular({taxa:taxaPerc,valor:valorImovel,entrada:entradaVal,nasc:nascStr,idade:idade,n:n});simLastM=R;
-  set('ms-sac-p1',toBRL(R.sac.p1));
-  set('ms-sac-pn',toBRL(R.sac.pN));
-  set('ms-sac-pm',toBRL(R.sac.pm));
-  set('ms-price-pmt',toBRL(R.price.p1));
-  set('ms-price-pn',toBRL(R.price.pN));
+  const pmt=pmtCalc(pv,i,n), totalPrice=pmt*n, p1=sacP1(pv,i,n), amort=pv/n, pN=amort+(pv-amort*(n-1))*i, pm=(p1+pN)/2, totalSac=sacTotal(pv,i,n);
+  set('ms-sac-p1',toBRL(p1));
+  set('ms-sac-pn',toBRL(pN));
+  set('ms-sac-pm',toBRL(pm));
+  set('ms-price-pmt',toBRL(pmt));
   set('ms-cmp-taxa',taxaPerc.toFixed(4).replace('.',',')+' % a.m.');
+  set('ms-cmp-sac-total',toBRL(totalSac));
+  set('ms-cmp-price-total',toBRL(totalPrice));
+  set('ms-cmp-economia',toBRL(totalPrice-totalSac));
   if(resultados) resultados.style.display='block';
 }
 
 function msGerarTextoSimulacao(){
-  return simLastM ? simBuildText(simLastM) : '';
+  const g = function(id){ const e=document.getElementById(id); return e?e.textContent:'—'; };
+  const linhas = [
+    '🏠 *Simulação de Financiamento Imobiliário*',
+    '',
+    '💰 Valor do imóvel: '+g('ms-r-imovel'),
+    '💵 Entrada: '+g('ms-r-entrada-val')+' ('+g('ms-r-entrada-pct')+')',
+    '📉 Saldo devedor: '+g('ms-r-saldo'),
+    '📅 Prazo: '+g('ms-r-prazo'),
+    '📊 Taxa: '+g('ms-cmp-taxa'),
+    '',
+    '*Tabela SAC (parcelas decrescentes)*',
+    '1ª parcela: '+g('ms-sac-p1'),
+    'Última parcela: '+g('ms-sac-pn'),
+    'Parcela média: '+g('ms-sac-pm'),
+    'Total pago: '+g('ms-cmp-sac-total'),
+    '',
+    '*Tabela PRICE (parcela fixa)*',
+    'Parcela mensal: '+g('ms-price-pmt'),
+    'Total pago: '+g('ms-cmp-price-total'),
+    '',
+    '💡 Economia com SAC: '+g('ms-cmp-economia'),
+    '',
+    'Simulação gerada por constante.pro'
+  ];
+  return linhas.join('\n');
 }
 function msMostrarToast(msg){
   const t = document.createElement('div');
