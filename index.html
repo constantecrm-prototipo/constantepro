@@ -1900,7 +1900,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
 
         <!-- Lançamento: detalhes -->
         <div id="im-s2-lanc" style="display:none;contents">
-          <div class="fg" style="margin:0"><label>Fase</label><select class="fsel-f" id="im-fase"><option>Pré-lançamento</option><option>Lançamento</option><option>Em obras</option><option>Entregue</option></select></div>
+          <div class="fg" style="margin:0"><label>Fase</label><select class="fsel-f" id="im-fase"><option>Pré-lançamento</option><option>Lançamento</option><option>Em obras</option><option>Entregue</option><option>A confirmar</option></select></div>
           <div class="fg" style="margin:0"><label>Metragem de (m²)</label><input class="fi" id="im-m2de" placeholder="Ex: 60"></div>
           <div class="fg" style="margin:0"><label>Metragem até (m²)</label><input class="fi" id="im-m2ate" placeholder="Ex: 180"></div>
           <div class="fg" style="margin:0"><label>Valor até (R$)</label><input class="fi" id="im-valate" placeholder="Ex: 2.500.000"></div>
@@ -2861,38 +2861,7 @@ function renderLeads(data){
   d.forEach(l=>{
     const isSelected=selectedIds.has(l.id);
     const tr=document.createElement('tr');tr.style.cursor='pointer';
-    const entradaNum=parseInt((l.entrada||'0').replace(/\D/g,''))||0;
-    const valorMaxNum=parseInt((l.valorMax||'0').replace(/\D/g,''))||0;
-    const interesse=(l.interesse||'').toLowerCase();
-    const bairro=(l.bairro||'').toLowerCase();
-    const nCompat=imoveis.filter(im=>{
-      if(im.status==='Vendido')return false;
-      let score=0;
-      if(im.cat==='pronto'){
-        const qtos=parseInt(im.qtos)||0;
-        const val=parseInt(im.valor)||0;
-        if(valorMaxNum>0&&val>valorMaxNum)return false;
-        if(interesse.includes('studio')&&im.tipo==='Studio')score+=3;
-        else if(interesse.includes('1 quarto')&&qtos===1)score+=3;
-        else if(interesse.includes('2 quartos')&&qtos===2)score+=3;
-        else if(interesse.includes('3 quartos')&&qtos>=3)score+=3;
-        else if(interesse.includes('cobertura')&&im.tipo==='Cobertura')score+=3;
-        else score+=1;
-        if(entradaNum>0&&entradaNum>=val*0.2)score+=2;
-        if(bairro&&im.bairro&&im.bairro.toLowerCase().includes(bairro))score+=2;
-      } else {
-        const valDe=parseInt(im.valde)||0;
-        if(valorMaxNum>0&&valDe>valorMaxNum)return false;
-        if(interesse.includes('studio')&&parseInt(im.m2ate)<=50)score+=3;
-        else if(interesse.includes('1 quarto')&&parseInt(im.m2ate)<=55)score+=3;
-        else if(interesse.includes('2 quartos')&&parseInt(im.m2ate)<=80)score+=3;
-        else if(interesse.includes('3 quartos')&&parseInt(im.m2ate)>=60)score+=3;
-        else score+=1;
-        if(entradaNum>0&&valDe>0&&entradaNum>=valDe*0.2)score+=2;
-        if(bairro&&im.bairro&&im.bairro.toLowerCase().includes(bairro))score+=2;
-      }
-      return score>=2;
-    }).length;
+    const nCompat=temPerfil(l)?imoveis.filter(im=>calcMatchScore(l,im).pct>=60).length:0;
     const compatBadge=nCompat>0?`<span class="tip" style="width:auto;height:auto;border-radius:20px;padding:1px 7px;background:#EEF1F4;color:#1E3A52;border:1px solid #D6DEE5;font-size:9px;font-weight:700;cursor:help;margin-left:4px" data-tip="${nCompat} imóvel(is) do portfólio compatíveis com o orçamento, tipo e bairro deste cliente.">🏠 ${nCompat}</span>`:'';;
     const scoreBadge=scoreHtml(l);
     tr.innerHTML=`<td style="padding-left:14px;width:36px"><input type="checkbox" class="row-cb" data-id="${l.id}" ${isSelected?'checked':''}></td><td style="padding-left:8px"><div style="display:flex;align-items:center;gap:6px"><div class="ln" style="cursor:pointer;color:#1E3A52" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'" onclick="event.stopPropagation();openDetail(${l.id})">${l.nome}</div>${compatBadge}</div><div class="ls">${l.email||'—'}</div></td><td><span class="tel-copy" title="Clique para copiar" style="font-size:12px;cursor:pointer;padding:2px 6px;border-radius:5px;transition:background .15s" onmouseover="this.style.background='#EEF1F4'" onmouseout="this.style.background='transparent'">${l.tel}</span></td><td style="font-size:11.5px;color:#6B7280">${l.origem}</td><td style="font-size:11.5px">${l.interesse}</td><td>${statusTag(l.status)}</td><td>${prioTag(l.prioridade)}</td><td>${formatUltimo(l.ultimo)}</td><td style="padding-right:18px;text-align:right"><div style="display:flex;gap:5px;justify-content:flex-end"><button class="act-btn btn-carteira" title="${l.emCarteira?'Cliente fechou negócio — clique para desmarcar':'Marcar como negócio fechado'}" style="${l.emCarteira?'background:#D1FAE5;color:#047857;border-color:#6EE7B7;':''}">${l.emCarteira?'✓ Carteira':'+Carteira'}</button><button class="act-btn btn-funil" title="${l.emFunil?'Remover do funil':'Adicionar ao funil'}" style="${l.emFunil?'background:#EEF1F4;color:#1E3A52;border-color:#D6DEE5;':''}">📊${l.emFunil?' ✓':' + Funil'}</button><button class="ca-btn btn-lista-wa" style="background:#F3F4F6;color:#374151;border-color:#D1D5DB;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>WhatsApp</button><button class="act-btn-orange btn-descartar">📋 Descartar</button></div></td>`;
@@ -2953,20 +2922,20 @@ function openDetail(id){
   const valorMaxNum=parseInt((l.valorMax||'0').replace(/\D/g,''))||0;
   const interesse=(l.interesse||'').toLowerCase();
   const bairro=(l.bairro||'').toLowerCase();
-  const compatScored=imoveis.map(im=>{const r=calcMatchScore(l,im);return{...im,_matchPct:r.pct,_reasons:r.reasons};}).filter(im=>im._matchPct>=30).sort((a,b)=>b._matchPct-a._matchPct).slice(0,6);
+  const compatScored=imoveis.map(im=>{const r=calcMatchScore(l,im);return{...im,_matchPct:r.pct,_reasons:r.reasons,_fit:r.fit};}).filter(im=>im._matchPct>=45).sort((a,b)=>b._matchPct-a._matchPct||a._fit-b._fit).slice(0,8);
   const cc=document.getElementById('d-compat-count');if(cc)cc.textContent=compatScored.length;
-  const semDados=!entradaNum&&!bairro;
+  const semDados=!valorMaxNum||!bairro||bairro==='—';
   document.getElementById('d-imoveis-compat').innerHTML=
     (semDados?`<div style="background:#F3F4F6;border:1px solid #D1D5DB;border-radius:8px;padding:10px 12px;font-size:11.5px;color:#374151;margin-bottom:10px">💡 Preencha <strong>bairro</strong> e <strong>valor máximo</strong> no cadastro para resultados mais precisos.</div>`:'')+
     (compatScored.length?compatScored.map(im=>{
     const isPronto=im.cat==='pronto';
-    const valor=isPronto?(im.valor?'R$ '+Number(im.valor.replace(/\D/g,'')).toLocaleString('pt-BR'):'—'):(im.valde?'R$ '+Number(im.valde).toLocaleString('pt-BR')+' +':'—');
-    const sub=isPronto?`${im.m2||'?'}m² · ${im.qtos||'?'}Q · ${im.bairro}`:`${im.m2de||'?'}–${im.m2ate||'?'}m² · ${im.bairro}`;
+    const valor=isPronto?faixaBR(im.valor,im.valate):(im.valde?'R$ '+Number(im.valde).toLocaleString('pt-BR')+' +':'—');
+    const sub=isPronto?`${im.m2||'?'}${im.m2ate&&im.m2ate!==im.m2?'–'+im.m2ate:''}m² · ${im.qtos||'?'}Q · ${im.bairro}`:`${im.qtos?(im.qtos==='0'?'Studio':im.qtos+'Q')+' · ':''}${im.m2de||'?'}–${im.m2ate||'?'}m² · ${im.bairro}`;
     const pct=im._matchPct;
     const pctColor=pct>=70?'#16A34A':pct>=50?'#4ADE80':'#9CA3AF';
     const pctLabelColor=pct>=70?'#15803D':pct>=50?'#3F9142':'#6B7280';
     const matchBar=`<div style="display:flex;align-items:center;gap:5px;margin-top:4px"><div style="flex:1;height:4px;background:#F3F4F6;border-radius:2px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${pctColor};border-radius:2px"></div></div><span style="font-size:9px;font-weight:700;color:${pctLabelColor}">${pct}%</span></div>`;
-    const firstReason=im._reasons[0]||'';
+    const firstReason=im._reasons.join(' · ');
     return`<div class="im-compat-card" onclick="closeModal('modal-detail');openImDetail(${im.id})"><div style="width:32px;height:32px;border-radius:8px;background:${isPronto?'#EEF1F4':'#F3F4F6'};display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">${isPronto?'🏠':'🚀'}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap"><span style="font-size:12px;font-weight:700;color:#111827">${im.nome}</span></div><div style="font-size:10.5px;color:#6B7280;margin-top:1px">${sub}</div><div style="font-size:11px;font-weight:600;color:#1E3A52">${valor}</div>${matchBar}${firstReason?`<div style="font-size:9.5px;color:#6B7280;margin-top:1px">✓ ${firstReason}</div>`:''}</div></div>`;
   }).join(''):'<div style="font-size:12px;color:#9CA3AF;padding:10px 0;text-align:center">Nenhum imóvel compatível encontrado.</div>');
 
@@ -3243,65 +3212,88 @@ function waTemplate(l){
 }
 
 
-function calcMatchScore(l, im){
-  let score=0; let reasons=[];
-  const interesse=(l.interesse||'').toLowerCase();
-  const bairroL=(l.bairro||'').toLowerCase();
-  const tipo=l.tipo||''; // Moradia ou Investidor
-  const valorMaxNum=parseInt((l.valorMax||l.valor||'0').replace(/\D/g,''))||0;
-  const entradaNum=parseInt((l.entrada||'0').replace(/\D/g,''))||0;
-
-  if(im.status==='Vendido')return{pct:0,reasons:[]};
-
-  if(im.cat==='pronto'){
-    const val=parseInt((im.valor||'0').replace(/\D/g,''))||0;
-    const qtos=parseInt(im.qtos)||0;
-    // Valor (30pts)
-    if(valorMaxNum>0){
-      if(val<=valorMaxNum){score+=30;reasons.push('Valor dentro do orçamento');}
-      else if(val<=valorMaxNum*1.1){score+=15;reasons.push('Valor ~10% acima do orçamento');}
-      else return{pct:0,reasons:[]};
-    } else {score+=15;}
-    // Tipo/quartos (30pts)
-    if(interesse.includes('studio')&&im.tipo==='Studio'){score+=30;reasons.push('Tipo: Studio ✓');}
-    else if(interesse.includes('cobertura')&&im.tipo==='Cobertura'){score+=30;reasons.push('Tipo: Cobertura ✓');}
-    else if(interesse.includes('1 quarto')&&qtos===1){score+=30;reasons.push('1 quarto ✓');}
-    else if(interesse.includes('2 quartos')&&qtos===2){score+=30;reasons.push('2 quartos ✓');}
-    else if(interesse.includes('3 quartos')&&qtos>=3){score+=30;reasons.push('3+ quartos ✓');}
-    else if(interesse.includes('luxo')&&val>=1500000){score+=25;reasons.push('Perfil luxo ✓');}
-    else{score+=10;}
-    // Bairro (25pts)
-    if(bairroL&&im.bairro&&im.bairro.toLowerCase().includes(bairroL)){score+=25;reasons.push('Bairro preferido ✓');}
-    else if(bairroL&&im.bairro){score+=5;}
-    // Finalidade (15pts)
-    if(tipo==='Investidor'&&im.qtos<=2){score+=15;reasons.push('Perfil investidor ✓');}
-    else if(tipo==='Moradia'&&im.qtos>=2){score+=15;reasons.push('Perfil moradia ✓');}
-    else{score+=7;}
-  } else {
-    const valDe=parseInt(im.valde)||0;
-    const valAte=parseInt(im.valate)||0;
-    const m2Ate=parseInt(im.m2ate)||0;
-    // Valor (30pts)
-    if(valorMaxNum>0){
-      if(valDe<=valorMaxNum){score+=30;reasons.push('Faixa de valor compatível');}
-      else if(valDe<=valorMaxNum*1.1){score+=15;reasons.push('Valor ~10% acima');}
-      else return{pct:0,reasons:[]};
-    } else{score+=15;}
-    // Tipo/tamanho (30pts)
-    if(interesse.includes('studio')&&m2Ate<=50){score+=30;reasons.push('Studio ✓');}
-    else if(interesse.includes('1 quarto')&&m2Ate<=60){score+=30;reasons.push('1 quarto ✓');}
-    else if(interesse.includes('2 quartos')&&m2Ate<=90){score+=30;reasons.push('2 quartos ✓');}
-    else if(interesse.includes('3 quartos')&&m2Ate>=70){score+=30;reasons.push('3 quartos ✓');}
-    else{score+=10;}
-    // Bairro (25pts)
-    if(bairroL&&im.bairro&&im.bairro.toLowerCase().includes(bairroL)){score+=25;reasons.push('Bairro preferido ✓');}
-    else{score+=5;}
-    // Finalidade (15pts)
-    if(tipo==='Investidor'){score+=15;reasons.push('Lançamento — ideal p/ investidor ✓');}
-    else{score+=7;}
-  }
-  return{pct:Math.min(100,Math.round(score)),reasons};
+// ── SUGESTÃO DE IMÓVEIS: quanto cada imóvel combina com o perfil do cliente (0 a 100) ──
+// Valor 30 · quartos/tipo 30 · bairro ou região 25 · finalidade 15
+const REGIOES = {
+  'centro': ['centro','lapa','santo cristo','gamboa','saude','cidade nova','estacio'],
+  'zona sul': ['botafogo','catete','copacabana','cosme velho','flamengo','gavea','gloria','humaita','ipanema','jardim botanico','lagoa','laranjeiras','leblon','leme','sao conrado','urca'],
+  'barra': ['barra da tijuca','barra olimpica','recreio dos bandeirantes','camorim','itanhanga','vargem pequena','vargem grande','joa'],
+  'jacarepagua': ['jacarepagua','curicica','freguesia','pechincha','taquara','tanque','praca seca','anil','gardenia azul'],
+  'zona norte': ['tijuca','vila isabel','grajau','andarai','maracana','praca da bandeira','rio comprido','sao cristovao','meier','cachambi','engenho de dentro','todos os santos','riachuelo','rocha','triagem','inhauma','pilares','piedade','olaria','bonsucesso','del castilho','vicente de carvalho','vila kosmos','oswaldo cruz','campinho','vila valqueire']
+};
+function semAcento(t){ return String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim(); }
+function regiaoDe(b){ return Object.keys(REGIOES).find(r => REGIOES[r].some(x => b.indexOf(x) === 0)) || ''; }
+// 2 = bairro pedido, 1 = mesma região, 0 = fora, null = cliente sem preferência
+function combinaBairro(pref, bairroIm){
+  const im = semAcento(bairroIm);
+  const pedidos = semAcento(pref).split(/\s*(?:[\/,;|+]|\bou\b|\be\b)\s*/).map(p => p.replace(/^zs$/,'zona sul').replace(/^zn$/,'zona norte')).filter(p => p && p !== '—' && p !== '-');
+  if(!pedidos.length) return null;
+  if(!im) return 0;
+  if(pedidos.some(p => im.indexOf(p) === 0 || (REGIOES[p] && p.indexOf('zona') === 0 && regiaoDe(im) === p))) return 2;
+  return pedidos.some(p => regiaoDe(im) && (regiaoDe(p) === regiaoDe(im) || p === regiaoDe(im))) ? 1 : 0;
 }
+function faixaQuartos(im){ // "1 a 3" → [1,3]; studio → [0,0]
+  const n = (String(im.qtos == null ? '' : im.qtos).match(/\d+/g) || []).map(Number);
+  if(im.tipo === 'Studio') n.push(0);
+  return n.length ? [Math.min.apply(null,n), Math.max.apply(null,n)] : null;
+}
+// valores de empreendimento pronto: "R$ 494.000" ou "R$ 480.000 a R$ 680.000"
+function faixaBR(de, ate){
+  const n = v => Number(String(v||'').replace(/\D/g,'')), f = v => 'R$ ' + v.toLocaleString('pt-BR'), a = n(de), b = n(ate);
+  return !a ? 'Sob consulta' : b > a ? f(a) + ' a ' + f(b) : f(a);
+}
+function calcMatchScore(l, im){
+  const nada = { pct:0, reasons:[], fit:9 };
+  if(im.status === 'Vendido') return nada;
+  const num = v => parseInt(String(v||'0').replace(/\D/g,'')) || 0;
+  const lanc = im.cat !== 'pronto';
+  const min = num(lanc ? im.valde : im.valor), max = Math.max(min, num(im.valate));
+  const verba = num(l.valorMax) || num(l.valor);
+  const quer = semAcento(l.interesse), tipo = l.tipo || '', reasons = [];
+  let score = 0, teto = 100;
+
+  if(im.tipo === 'Terreno' && quer && quer !== '—') return nada;
+  // Quartos / tipo
+  const q = faixaQuartos(im), area = num(lanc ? im.m2de : im.m2), pedeQ = (quer.match(/^(\d) quarto/) || [])[1];
+  if(pedeQ){
+    const n = Number(pedeQ);
+    if(!q){ score += 12; }
+    else if(q[0] <= n && q[1] >= n || (n === 3 && q[1] >= 3)){ score += 30; reasons.push(n === 3 ? '3+ quartos ✓' : n + (n === 1 ? ' quarto ✓' : ' quartos ✓')); }
+    else if(n === 1 && q[0] === 0){ score += 22; reasons.push('Studio (pediu 1 quarto)'); }
+    else teto = 40;
+  } else if(quer === 'studio' || quer === 'compacto'){
+    if(q && q[0] === 0){ score += 30; reasons.push('Studio ✓'); }
+    else if(q && q[0] === 1 && area && area <= 45){ score += 24; reasons.push('Compacto a partir de ' + area + ' m² ✓'); }
+    else teto = 40;
+  } else if(quer === 'casa' || quer === 'cobertura'){
+    if(semAcento(im.tipo) === quer){ score += 30; reasons.push(im.tipo + ' ✓'); } else teto = 40;
+  } else if(quer === 'luxo'){
+    if(max >= 1500000){ score += 30; reasons.push('Perfil luxo ✓'); } else teto = 40;
+  } else score += 15;
+
+  // Valor
+  if(verba && min){
+    if(min > verba * 1.1) return nada;
+    if(min > verba){ score += 15; reasons.push('Até 10% acima do orçamento'); }
+    else if(max < verba * 0.5){ score += 18; reasons.push('Bem abaixo do orçamento'); }
+    else { score += 30; reasons.push('Cabe no orçamento ✓'); }
+  } else score += 15;
+
+  // Bairro
+  const b = combinaBairro(l.bairro, im.bairro);
+  if(b === 2){ score += 25; reasons.unshift('Bairro preferido ✓'); }
+  else if(b === 1){ score += 15; reasons.unshift('Mesma região'); }
+  else if(b === 0){ teto = Math.min(teto, 45); reasons.unshift('Outro bairro: ' + (im.bairro || 'não informado')); }
+  else score += 12;
+
+  // Finalidade
+  if(tipo === 'Investidor' && (!q || q[0] <= 2)) score += 15;
+  else if(tipo === 'Moradia' && q && q[1] >= 2) score += 15;
+  else score += 7;
+
+  return { pct: Math.min(teto, score), reasons: reasons, fit: verba && min ? Math.abs(verba - min) / verba : 1 + min / 1e9 };
+}
+function temPerfil(l){ return [l.interesse,l.bairro,l.valorMax,l.valor].some(v=>v&&v!=='—'); }
 function calcScore(l){
   let s=50;
   // Origem
@@ -3561,7 +3553,8 @@ function saveImovel(quick){
   } else {
     im={...base,construtora:(gv('im-construtora')||'').trim(),fase:gv('im-fase','Lançamento'),gerente:(gv('im-gerente')||'').trim(),gertel:(gv('im-gertel')||'').trim(),m2de:gv('im-m2de'),m2ate:gv('im-m2ate'),valde:gv('im-valde'),valate:gv('im-valate'),unidades:gv('im-unidades'),entrega:gv('im-entrega')};
   }
-  if(imEditId){const idx=imoveis.findIndex(x=>x.id===imEditId);imoveis[idx]=im;}
+  // campos que o formulário não mostra seguem como estavam
+  if(imEditId){const idx=imoveis.findIndex(x=>x.id===imEditId);const a=imoveis[idx];if(a.cat===cat)im=isLanc?{codigo:a.codigo,qtos:a.qtos,suites:a.suites,vagas:a.vagas,...im}:{construtora:a.construtora,fase:a.fase,entrega:a.entrega,m2ate:a.m2ate,valate:a.valate,gerente:a.gerente,gertel:a.gertel,...im};imoveis[idx]=im;}
   else imoveis.unshift(im);
   closeModal('modal-im-form');renderImoveis();gsSaveImoveis();
   if(quick){
@@ -3624,7 +3617,7 @@ function renderImoveis(){
   var gp=document.getElementById('im-gp');
   if(gp && imProntosExpanded){
     if(prontos.length){
-      var rowsP=prontos.map(function(im){var statusBg={Disponível:'#F3F4F6',Reservado:'#F3F4F6',Vendido:'#EEF1F4'}[im.status]||'#F3F4F6';var statusColor={Disponível:'#374151',Reservado:'#4B5563',Vendido:'#1E3A52'}[im.status]||'#6B7280';var valor=im.valor?'R$ '+Number(im.valor.replace(/\D/g,'')).toLocaleString('pt-BR'):'—';return`<tr onclick="openImDetail(${im.id})" style="cursor:pointer"><td style="padding-left:16px"><div style="font-size:12.5px;font-weight:700;color:#111827">${im.nome}</div><div style="font-size:10.5px;color:#9CA3AF">${im.cidade||'Rio de Janeiro'}</div></td><td style="width:90px;white-space:nowrap"><span style="font-size:11px;font-weight:700;background:#EEF1F4;color:#1E3A52;border:1px solid #D6DEE5;border-radius:6px;padding:3px 10px;letter-spacing:.4px;white-space:nowrap">${im.codigo||'—'}</span></td><td style="font-size:12px;color:#374151">${im.tipo||'—'}</td><td><div style="font-size:12px;color:#374151;font-weight:500">${im.bairro||'—'}</div><div style="font-size:10.5px;color:#9CA3AF">${im.end||''}</div></td><td style="font-size:12px;color:#374151">${im.m2?im.m2+'m²':'—'}</td><td style="font-size:12px;color:#374151">${im.qtos?im.qtos+'Q'+(im.suites?' / '+im.suites+'S':''):'—'}</td><td style="font-size:12px;color:#374151">${im.vagas?im.vagas+' vaga'+(im.vagas>1?'s':''):'—'}</td><td style="font-size:13px;font-weight:700;color:#1E3A52">${valor}</td><td><span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${statusBg};color:${statusColor};border:1px solid ${statusColor}33">${im.status}</span></td><td style="padding-right:16px;text-align:right"><button class="act-btn" onclick="event.stopPropagation();openImDetail(${im.id})">Ver</button></td></tr>`;}).join('');
+      var rowsP=prontos.map(function(im){var statusBg={Disponível:'#F3F4F6',Reservado:'#F3F4F6',Vendido:'#EEF1F4'}[im.status]||'#F3F4F6';var statusColor={Disponível:'#374151',Reservado:'#4B5563',Vendido:'#1E3A52'}[im.status]||'#6B7280';var valor=faixaBR(im.valor,im.valate);return`<tr onclick="openImDetail(${im.id})" style="cursor:pointer"><td style="padding-left:16px"><div style="font-size:12.5px;font-weight:700;color:#111827">${im.nome}</div><div style="font-size:10.5px;color:#9CA3AF">${im.cidade||'Rio de Janeiro'}</div></td><td style="width:90px;white-space:nowrap"><span style="font-size:11px;font-weight:700;background:#EEF1F4;color:#1E3A52;border:1px solid #D6DEE5;border-radius:6px;padding:3px 10px;letter-spacing:.4px;white-space:nowrap">${im.codigo||'—'}</span></td><td style="font-size:12px;color:#374151">${im.tipo||'—'}</td><td><div style="font-size:12px;color:#374151;font-weight:500">${im.bairro||'—'}</div><div style="font-size:10.5px;color:#9CA3AF">${im.end||''}</div></td><td style="font-size:12px;color:#374151">${im.m2?im.m2+(im.m2ate&&im.m2ate!==im.m2?' a '+im.m2ate:'')+'m²':'—'}</td><td style="font-size:12px;color:#374151">${im.qtos?im.qtos+'Q'+(im.suites?' / '+im.suites+'S':''):'—'}</td><td style="font-size:12px;color:#374151">${im.vagas?im.vagas+' vaga'+(im.vagas>1?'s':''):'—'}</td><td style="font-size:13px;font-weight:700;color:#1E3A52">${valor}</td><td><span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${statusBg};color:${statusColor};border:1px solid ${statusColor}33">${im.status}</span></td><td style="padding-right:16px;text-align:right"><button class="act-btn" onclick="event.stopPropagation();openImDetail(${im.id})">Ver</button></td></tr>`;}).join('');
       gp.innerHTML=`<div class="card" style="overflow:hidden"><table><thead><tr><th style="padding-left:16px">Imóvel</th><th style="width:90px;white-space:nowrap">Código</th><th>Tipo</th><th>Bairro / Endereço</th><th>Metragem</th><th>Quartos</th><th>Vagas</th><th>Valor</th><th>Status</th><th style="padding-right:16px;text-align:right">Ação</th></tr></thead><tbody>${rowsP}</tbody></table></div>`;
     } else { gp.innerHTML=''; }
   }
@@ -3650,7 +3643,7 @@ function openImDetail(id){const im=imoveis.find(x=>x.id===id);if(!im)return;curr
   document.getElementById('imd-codigo-badge').style.display='flex';
   const delBtn=document.getElementById('imd-del-btn');if(delBtn)delBtn.style.display='';
   const delConf=document.getElementById('imd-del-confirm');if(delConf)delConf.style.display='none';
-  let flds=[];if(im.cat==='pronto'){flds=[['Tipo',im.tipo],['Status',im.status],['Metragem',im.m2?im.m2+'m\u00b2':'\u2014'],['Quartos',im.qtos||'\u2014'],['Su\u00edtes',im.suites||'\u2014'],['Vagas',im.vagas||'\u2014'],['Valor','R$ '+(im.valor?Number(im.valor.replace(/\D/g,'')).toLocaleString('pt-BR'):'\u2014')]];}else{flds=[['Construtora',im.construtora||'\u2014'],['Fase',im.fase||'\u2014'],['Status',im.status],['Metragem','De '+im.m2de+'m\u00b2 at\u00e9 '+im.m2ate+'m\u00b2'],['Valor','R$ '+Number((im.valde||'0').replace(/\D/g,'')).toLocaleString('pt-BR')+' a R$ '+Number((im.valate||'0').replace(/\D/g,'')).toLocaleString('pt-BR')],['Unidades',im.unidades||'\u2014'],['Entrega',im.entrega||'\u2014']];}document.getElementById('imd-fields').innerHTML=flds.map(([k,v])=>`<div class="d-field"><label>${k}</label><span>${v}</span></div>`).join('');const gw=document.getElementById('imd-gerente-wrap');if(im.cat==='lancamento'&&im.gerente){gw.style.display='block';document.getElementById('imd-gerente-nome').textContent=im.gerente;document.getElementById('imd-gerente-tel').textContent=im.gertel||'\u2014';document.getElementById('imd-gerente-wa').onclick=()=>{const msg=encodeURIComponent(`Ol\u00e1 ${im.gerente}, tudo bem? Sou o Artur, corretor imobili\u00e1rio. Tenho clientes com perfil para o ${im.nome} e gostaria de alinhar mais detalhes. Podemos conversar?`);window.open('https://wa.me/55'+(im.gertel||'').replace(/\D/g,'')+`?text=${msg}`);};}else gw.style.display='none';document.getElementById('imd-obs').textContent=im.obs||'Sem observa\u00e7\u00f5es.';const lw=document.getElementById('imd-link-wrap');if(im.link){lw.style.display='block';document.getElementById('imd-link').href=im.link;document.getElementById('imd-link-text').textContent=im.link;}else{lw.style.display='none';}const compat=leads.filter(l=>{if(im.cat==='pronto'){const v=parseInt((im.valor||'0').replace(/\D/g,''));const e=parseInt((l.entrada||'0').replace(/\D/g,''));return e>0&&e>=v*0.2&&e<=v*0.5;}return true;}).slice(0,5);document.getElementById('imd-compat-list').innerHTML=compat.length?compat.map(l=>`<div class="im-compat-card" onclick="closeModal('modal-im-detail');openDetail(${l.id})"><div style="width:32px;height:32px;border-radius:50%;background:#EEF1F4;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1E3A52;flex-shrink:0">${l.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</div><div><div style="font-size:12px;font-weight:600;color:#111827">${l.nome}</div><div style="font-size:11px;color:#6B7280">${l.interesse} \u00b7 ${l.status}</div></div></div>`).join(''):'<div style="font-size:12px;color:#9CA3AF;padding:10px 0">Nenhum cliente compat\u00edvel.</div>';openModal('modal-im-detail');}
+  let flds=[];if(im.cat==='pronto'){flds=[['Tipo',im.tipo],['Status',im.status],['Construtora',im.construtora||'\u2014'],['Metragem',im.m2?im.m2+(im.m2ate&&im.m2ate!==im.m2?' a '+im.m2ate:'')+'m\u00b2':'\u2014'],['Quartos',im.qtos||'\u2014'],['Su\u00edtes',im.suites||'\u2014'],['Vagas',im.vagas||'\u2014'],['Valor',faixaBR(im.valor,im.valate)]];}else{flds=[['Construtora',im.construtora||'\u2014'],['Fase',im.fase||'\u2014'],['Status',im.status],['Quartos',im.qtos==='0'?'Studio':(im.qtos||'\u2014')],['Vagas',im.vagas||'\u2014'],['Metragem','De '+im.m2de+'m\u00b2 at\u00e9 '+im.m2ate+'m\u00b2'],['Valor',faixaBR(im.valde,im.valate)],['Unidades',im.unidades||'\u2014'],['Entrega',im.entrega||'\u2014']];}document.getElementById('imd-fields').innerHTML=flds.map(([k,v])=>`<div class="d-field"><label>${k}</label><span>${v}</span></div>`).join('');const gw=document.getElementById('imd-gerente-wrap');if(im.cat==='lancamento'&&im.gerente){gw.style.display='block';document.getElementById('imd-gerente-nome').textContent=im.gerente;document.getElementById('imd-gerente-tel').textContent=im.gertel||'\u2014';document.getElementById('imd-gerente-wa').onclick=()=>{const msg=encodeURIComponent(`Ol\u00e1 ${im.gerente}, tudo bem? Sou o Artur, corretor imobili\u00e1rio. Tenho clientes com perfil para o ${im.nome} e gostaria de alinhar mais detalhes. Podemos conversar?`);window.open('https://wa.me/55'+(im.gertel||'').replace(/\D/g,'')+`?text=${msg}`);};}else gw.style.display='none';document.getElementById('imd-obs').textContent=im.obs||'Sem observa\u00e7\u00f5es.';const lw=document.getElementById('imd-link-wrap');if(im.link){lw.style.display='block';document.getElementById('imd-link').href=im.link;document.getElementById('imd-link-text').textContent=im.link;}else{lw.style.display='none';}const compat=leads.filter(temPerfil).map(l=>({...l,_m:calcMatchScore(l,im)})).filter(l=>l._m.pct>=60).sort((a,b)=>b._m.pct-a._m.pct||a._m.fit-b._m.fit).slice(0,10);document.getElementById('imd-compat-list').innerHTML=compat.length?compat.map(l=>`<div class="im-compat-card" onclick="closeModal('modal-im-detail');openDetail(${l.id})"><div style="width:32px;height:32px;border-radius:50%;background:#EEF1F4;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1E3A52;flex-shrink:0">${l.nome.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}</div><div><div style="font-size:12px;font-weight:600;color:#111827">${l.nome}</div><div style="font-size:11px;color:#6B7280">${l.interesse} \u00b7 ${l.status} \u00b7 <b>${l._m.pct}%</b></div></div></div>`).join(''):'<div style="font-size:12px;color:#9CA3AF;padding:10px 0">Nenhum cliente compat\u00edvel.</div>';openModal('modal-im-detail');}
 
 function gerarCodigosSequenciais(){
   const prontos = imoveis.filter(x => x.cat === 'pronto');
@@ -3708,6 +3701,7 @@ function editImovel(id){
   setTimeout(()=>{
     imEditId=id;
     document.getElementById('im-nome').value=im.nome||'';
+    if(im.tipo)document.getElementById('im-tipo').value=im.tipo;
     document.getElementById('im-bairro').value=im.bairro||'';
     document.getElementById('im-obs').value=im.obs||'';
     document.getElementById('im-link').value=im.link||'';
