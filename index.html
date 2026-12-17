@@ -432,7 +432,7 @@ button{cursor:pointer}a{color:inherit}
 #sr{position:sticky;bottom:-32px;z-index:2;margin:16px -6px 0;padding:10px 6px;background:linear-gradient(#f8f5f200,var(--pearl) 14px)}
 #sx h3{margin-top:22px}#sx{scroll-margin-top:8px}#sx .row{margin:12px 0}#si img{display:block;width:100%;max-width:440px;margin:14px 0;border-radius:14px;box-shadow:0 6px 26px #5a432a38}#sm{line-height:1.45}
 body.so-sim #sr{background:linear-gradient(#f8f5f200,#f8f5f2 14px)}body.so-sim #sx,body.so-sim #sfc{max-width:640px}
-#edp{background:var(--mist);border-radius:20px;padding:6px 18px 8px;margin:14px 0 6px}#edp h3{margin-top:12px}.x .row{margin-top:12px}.x>.mut{display:block;margin-top:2px}.sai:not(:empty){margin-top:14px;padding:4px 16px 8px;border-radius:16px;background:var(--mist)}.x .sai p{margin:10px 0;overflow-wrap:anywhere}.x .sai b{display:inline}.x .sai p.mut{display:block;margin-top:12px}
+#edp{background:var(--mist);border-radius:20px;padding:6px 18px 8px;margin:14px 0 6px}#edp h3{margin-top:12px}.x .row{margin-top:12px}.x>.mut{display:block;margin-top:2px}.sai:not(:empty){margin-top:14px;padding:4px 16px 8px;border-radius:16px;background:var(--mist)}.tema h4{margin:16px 0 2px;font-size:14px}.tema .list{margin:0}.tema .list li{padding:10px 0}.tema .vazio{border:0}.up:not(:empty){margin:10px 0;padding:4px 16px 8px;border-radius:16px;background:var(--mist)}.sobe .row{margin-top:10px}.tema>.x>.btn{margin-top:10px}.x .sai p{margin:10px 0;overflow-wrap:anywhere}.x .sai b{display:inline}.x .sai p.mut{display:block;margin-top:12px}
 /* simulador dentro do CRM */
 body.so-sim{background:#f8f5f2}body.so-sim>:not(#panel):not(#toast):not(script):not(style){display:none!important}
 body.so-sim #panel{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none;background:#f8f5f2;transform:none!important;transition:none}
@@ -622,9 +622,9 @@ async function folhas(t,i){const m=i.range.match(/^'([^']+)'(?:!A(\d+):[A-Z]+\d+
   if(!tab)throw{code:'bad_request'};const g={},v=i.values[0];
   if(t==='update_values'){const a=tab[n][l-1];if(!a)throw{code:'bad_request'};g.id=Number(a[0]);v.forEach((x,j)=>{if(x!==null)g[c[j][0]]=entra(lim(x),c[j][2])})}
   else if(t==='append_values')v.forEach((x,j)=>{g[c[j][0]]=entra(lim(x??''),c[j][2])});else throw{code:'not_in_manifest'};
-  const r=await api('salvar',{gravar:{[k]:[g]}});if(r.falhas?.length)throw{code:'msg',message:r.falhas[0].erro};
+  const r=await api('salvar',{gravar:{[k]:[g]},...(k==='visitas'&&H.avisos?{avisos:H.avisos}:{})});if(k==='visitas')H.agenda=r.agenda||null;if(r.falhas?.length)throw{code:'msg',message:r.falhas[0].erro};
   // o Google confirmou a gravação: a cópia daqui acompanha
-  if(t==='update_values'){const a=tab[n][l-1];v.forEach((x,j)=>{if(x!==null)a[j]=lim(x)})}else tab[n].push(v.map(x=>lim(x??'')));em=Date.now();H.gravou();return{payload:{ok:true}}}
+  if(t==='update_values'){const a=tab[n][l-1];v.forEach((x,j)=>{if(x!==null)a[j]=lim(x)})}else tab[n].push(v.map(x=>lim(x??'')));em=Date.now();H.gravou();if(k==='visitas'&&H.releAgenda)H.releAgenda();return{payload:{ok:true}}}
 const mcp={invalidate:async()=>{},
   async callTool(s,t,i){if(s==='Google Sheets')return folhas(t,i);
     if(s==='Google Calendar'){if(t==='list_events')return{payload:{events:(await api('agenda_ler',{de:i.startTime,ate:i.endTime})).events}};return{payload:{event:(await api('agenda_criar',{evento:i})).event}}}
@@ -712,10 +712,14 @@ let lidoEm=0,lendo=false;
 // aceita a resposta em qualquer formato do conector; sem lista legível, é erro e não "agenda vazia"
 const eventos=r=>{const p=parse(r);if(Array.isArray(p.events))return p.events;if(p.summary||p.timeZone||p.accessRole)return [];
   const l=(r?.content||[]).flatMap(b=>{try{const q=JSON.parse(b.text);return q.events||(q.start?[q]:[])}catch{return[]}});if(l.length)return l;throw{code:'formato'}};
-const guarda=l=>{ev=l;lidoEm=Date.now();evErr='';try{localStorage.setItem('orbita-ag','1');localStorage.setItem('estacao-eventos',JSON.stringify({em:lidoEm,l:l.map(({summary,location,colorId,htmlLink,start,end})=>({summary,location,colorId,htmlLink,start,end}))}))}catch{}changed('agenda')};
+const guarda=l=>{ev=l;lidoEm=Date.now();evErr='';try{localStorage.setItem('orbita-ag','1');localStorage.setItem('estacao-eventos',JSON.stringify({em:lidoEm,l:l.map(({summary,location,colorId,htmlLink,start,end,visita})=>({summary,location,colorId,htmlLink,start,end,visita}))}))}catch{}changed('agenda')};
 async function lerAgenda(){await mcpP;if(!mcp||lendo)return;lendo=true;changed('agenda');
   const lim=setTimeout(()=>{lendo=false;if(!lidoEm||Date.now()-lidoEm>6e4)evErr='<p>O Google Agenda está demorando. Se o Claude pediu permissão, autorize e toque em Atualizar.</p>';changed('agenda')},15000);
   try{const x=await mcp.callTool(CAL,'list_events',calIn(),{cache:{refresh:true}});clearTimeout(lim);lendo=false;guarda(eventos(x))}catch(x){clearTimeout(lim);lendo=false;evErr=erroLer(x);changed('agenda')}}
+if(HUB)HUB.releAgenda=()=>{lidoEm&&lerAgenda()};
+// a visita já foi para o Google Agenda junto com a gravação no CRM?
+const semA=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+const agOk=()=>!!(HUB?.agenda&&!HUB.agenda.erro);
 async function watchCal(){await mcpP;if(watching)return;if(!mcp){if(window.claude)evErr='<p>Esta janela não tem acesso ao Google Agenda. Abra a Estação no claude.ai, na sua conta.</p>';changed('agenda');return}
   watching=true;mcp.watchTool(CAL,'list_events',calIn(),e=>{
     // um erro nunca apaga o que já foi lido
@@ -846,10 +850,10 @@ function calErro(e,grava){const c=e?.code;if(c==='msg')return e.message;
   if(c==='formato')return 'O Google Agenda respondeu de um jeito que não consegui ler.';
   if(c==='tool_error'||c==='bad_request'||c==='blocked_by_policy')return grava?'O Google Agenda recusou o compromisso e ele não foi salvo. Confira os dados e tente de novo.':'O Google Agenda não respondeu como esperado.';
   return grava?'Não deu para confirmar se foi salvo. Confira a lista ou o Google Agenda antes de tentar de novo.':'Não consegui ler a agenda agora.'}
-P.agenda={t:'Agenda',dep:['agenda'],h:()=>{const p=agPref(),k=AG[p.tipo]?p.tipo:'trabalho';return `<button class="btn go" id="an0" aria-expanded="false" aria-controls="af">Novo compromisso</button><form id="af" hidden>
+P.agenda={t:'Agenda',dep:['agenda','crm'],h:()=>{const p=agPref(),k=AG[p.tipo]?p.tipo:'trabalho';return `<button class="btn go" id="an0" aria-expanded="false" aria-controls="af">Novo compromisso</button><form id="af" hidden>
 <fieldset class="seg"><legend>Tipo</legend>${Object.entries(AG).map(([i,a])=>`<label><input type="radio" name="tp" value="${i}" ${i===k?'checked':''}><span>${a.n}</span></label>`).join('')}</fieldset>
-<label><span id="aq"></span><input id="an" required maxlength="120"></label>
-<div data-v><label>Imóvel<input id="ai" maxlength="160"></label><label>Região<select id="ar"><option>Centro e Zona Sul</option><option>${fds[0]}</option></select></label></div>
+<label><span id="aq"></span><input id="an" required maxlength="120" autocomplete="off"></label><datalist id="anl"></datalist>
+<div data-v><label>Imóvel<input id="ai" maxlength="160" list="ail" autocomplete="off"></label><datalist id="ail"></datalist><label>Região<select id="ar"><option>Centro e Zona Sul</option><option>${fds[0]}</option></select></label></div>
 <div data-o><label>Local (opcional)<input id="al2" maxlength="160"></label><label class="chk"><input type="checkbox" id="at">Dia inteiro</label></div>
 <div class="two"><label>Dia<input type="date" id="ad" required></label><label data-v>Horário<select id="ah"><option>10:00</option><option>12:00</option><option>14:00</option><option>16:00</option></select></label><label data-d>Até o dia<input type="date" id="ad2"></label></div>
 <div class="two" data-h><label>Começa<input type="time" id="a1" value="09:00"></label><label>Termina<input type="time" id="a2" value="10:00"></label></div>
@@ -857,7 +861,7 @@ P.agenda={t:'Agenda',dep:['agenda'],h:()=>{const p=agPref(),k=AG[p.tipo]?p.tipo:
 <label>Observações (opcional)<textarea id="ao" style="min-height:72px"></textarea></label>
 <div id="avs"><h3>Avisos do Google Agenda</h3><div class="two"><label>E-mail<select id="ml">${op(ML,p.ml??'1440')}</select></label><label>Notificação<select id="pl">${op(PL,p.pl??'30')}</select></label></div><p class="mut" id="ap"></p></div>
 <p id="aw" role="alert" class="late"></p><button class="btn go" id="as"></button></form><h3>Próximos 30 dias</h3><div id="al"></div>`},
- on(){watchCal();if(!lidoEm)lerAgenda();let ok='';const F=$('#af'),tipo=()=>F.elements.tp.value,btn=$('#as'),aw=$('#aw');
+ on(){watchCal();if(!lidoEm)lerAgenda();crmAbre();let ok='',ja=null;pb.onclick=e=>{const c=e.target.closest('[data-cli]');if(c)ficha(c.dataset.cli,'agenda')};const F=$('#af'),tipo=()=>F.elements.tp.value,btn=$('#as'),aw=$('#aw');
   $('#an0').onclick=e=>{F.hidden=!F.hidden;e.target.textContent=F.hidden?'Novo compromisso':'Fechar formulário';e.target.setAttribute('aria-expanded',!F.hidden);if(!F.hidden)$('#an').focus()};
   // lê o formulário e calcula horários e avisos
   const ler=()=>{const k=tipo(),vis=k==='visita',all=!vis&&$('#at').checked,d=$('#ad').value,r={k,vis,all,d};if(!d)return r;
@@ -867,13 +871,13 @@ P.agenda={t:'Agenda',dep:['agenda'],h:()=>{const p=agPref(),k=AG[p.tipo]?p.tipo:
    for(const[m,v]of[['email',$('#ml').value],['popup',$('#pl').value]]){if(v==='')continue;let n=all?900:+v,cedo=false;if(n>falta-3){n=Math.max(0,falta-3);cedo=true}if(falta>0)r.av.push({method:m,minutes:n,cedo,em:new Date(+r.s-n*6e4)})}
    return r};
   const ver=()=>{const k=tipo(),vis=k==='visita',all=!vis&&$('#at').checked;F.querySelectorAll('[data-v]').forEach(x=>x.hidden=!vis);F.querySelectorAll('[data-o]').forEach(x=>x.hidden=vis);F.querySelectorAll('[data-h]').forEach(x=>x.hidden=vis||all);F.querySelectorAll('[data-d]').forEach(x=>x.hidden=!all);
-   $('#aq').textContent=AG[k].q;$('#ai').required=vis;$('#a1').required=$('#a2').required=!vis&&!all;const mn=vis?plus(1):plus(0);$('#ad').min=mn;if(!$('#ad').value||$('#ad').value<mn)$('#ad').value=mn;$('#ad2').min=$('#ad').value;if($('#ad2').value<$('#ad').value)$('#ad2').value=$('#ad').value;
+   $('#aq').textContent=AG[k].q;if(vis)$('#an').setAttribute('list','anl');else $('#an').removeAttribute('list');$('#ai').required=vis;$('#a1').required=$('#a2').required=!vis&&!all;const mn=vis?plus(1):plus(0);$('#ad').min=mn;if(!$('#ad').value||$('#ad').value<mn)$('#ad').value=mn;$('#ad2').min=$('#ad').value;if($('#ad2').value<$('#ad').value)$('#ad2').value=$('#ad').value;
    const r=ler(),on=!!(mcp||window.claude);$('#avs').hidden=!on;ok='';aw.textContent='';btn.textContent=on?'Salvar no Google Agenda':'Preparar no Google Agenda';
    $('#ap').textContent=!r.av?'':!r.av.length?(r.s&&r.s<=new Date()?'Este horário já passou, então não há aviso.':'Sem avisos.'):r.av.map(a=>(a.method==='email'?'E-mail':'Notificação')+(a.cedo?' em poucos minutos, porque falta pouco tempo':': '+quando(a.em))).join('. ')+'.'+(all?' Em eventos de dia inteiro, os avisos saem às 9h da véspera.':'')};
   // sugere a próxima hora cheia e mantém a duração quando o começo muda
   const px=new Date();px.setHours(px.getHours()+1,0,0,0);$('#ad').value=ymd(px);const hm=q=>pad(q.getHours())+':'+pad(q.getMinutes());$('#a1').value=hm(px);$('#a2').value=hm(new Date(+px+36e5));let ini=$('#a1').value;
   $('#a1').onchange=e=>{const v=e.target.value,m=x=>+x.slice(0,2)*60+ +x.slice(3);if(!v||!$('#a2').value)return;const n=(m(v)+(m($('#a2').value)-m(ini)+1440)%1440)%1440;$('#a2').value=pad(Math.floor(n/60))+':'+pad(n%60);ini=v};
-  F.oninput=ver;F.onchange=ver;ver();
+  F.oninput=()=>{ja=null;ver()};F.onchange=ver;ver();
   F.onsubmit=async e=>{e.preventDefault();const r=ler(),{k,vis,all,s,f}=r,w=s?.getDay();
    if(!s||!f){aw.textContent='Preencha o dia e o horário.';return}
    if(vis&&r.d<plus(1)){aw.textContent='Visitas são marcadas com pelo menos um dia de antecedência.';return}
@@ -885,6 +889,21 @@ P.agenda={t:'Agenda',dep:['agenda'],h:()=>{const p=agPref(),k=AG[p.tipo]?p.tipo:
    const nome=$('#an').value.trim(),loc=(vis?$('#ai'):$('#al2')).value.trim(),obs=$('#ao').value.trim(),rep=vis?'':$('#rp').value;if(!nome){aw.textContent='Escreva o nome do compromisso.';return}
    const sm=vis?'Visita: '+nome:nome,ds=[vis&&'Imóvel: '+loc,vis&&'Confirmar por e-mail e WhatsApp.',obs].filter(Boolean).join('\n');
    if(!mcp&&window.claude){btn.disabled=true;await mcpP;btn.disabled=false}
+   // visita de cliente do CRM: grava no CRM, e o CRM cria o compromisso
+   const cl=vis&&HUB&&crmEm?ativos().filter(c=>semA(c.Nome)===semA(nome)):[];
+   if(cl.length>1){aw.textContent='Há mais de um cliente com este nome. Marque a visita pela ficha dele.';return}
+   if(vis&&HUB&&!crmEm){aw.textContent='Ainda estou lendo seus clientes. Tente de novo em alguns segundos.';crmAbre();return}
+   if(vis&&HUB&&!cl.length&&ok!=='fora'&&ok!=='sim2'){ok='sim2';aw.textContent='Este cliente não está no CRM. Escolha um nome da lista ou cadastre antes. Se salvar assim, fica só no Google Agenda.';btn.textContent='Salvar só no Google Agenda';return}
+   if(cl.length){const c=cl[0],im=C.im.map(imDe).find(x=>semA(x.nome)===semA(loc)),lc=im?[im.end,im.bairro].filter(Boolean).join(', '):loc;
+    aw.textContent='';btn.disabled=true;btn.textContent='Salvando';
+    try{HUB.avisos=r.av.map(a=>({method:a.method,minutes:a.minutes}));HUB.agenda=null;
+     if(!ja){const id=novoId();await incluir('vis',{ID:id,Data:brD(r.d),Hora:$('#ah').value,Cliente:c.Nome,'Imóvel':im?im.nome:loc,Tipo:'presencial',Finalidade:'visita',Status:'agendada',Local:lc,'Observações':obs,'ID do cliente':c.ID,'ID do imóvel':im?im.id:''});ja={id,ok:agOk()}}
+     HUB.avisos=null;
+     await gravar('cli',c.ID,x=>['Novo Lead','Apresentação'].includes(x.Etapa)?etapaP(x,'Visita Agendada'):{});
+     if(!ja.ok){await mcp.callTool(CAL,'create_event',{summary:sm,startTime:isoL(s),endTime:isoL(f),location:lc,description:ds,colorId:AG.visita.cor,useDefaultReminders:false,overrideReminders:r.av.map(a=>({method:a.method,minutes:a.minutes}))});ja.ok=true}
+     toast('Visita marcada no CRM e no Google Agenda.');ja=null;for(const i of['#an','#ai','#ao'])$(i)&&($(i).value='');if($('#af')===F){ver();$('#an0').click()}lerAgenda()}
+    catch(x){aw.textContent=(ja?'A visita está no CRM, mas não foi para o Google Agenda. ':'')+(ja?calErro(x,true):crmE(x,1))}
+    finally{HUB.avisos=null;btn.disabled=false;btn.textContent='Salvar no Google Agenda'}return}
    if(!mcp){const c=q=>all?ymd(q).replace(/-/g,''):q.toISOString().replace(/[-:]|\.\d+/g,''),u='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(sm)+'&dates='+c(s)+'/'+c(f)+'&location='+encodeURIComponent(loc)+'&details='+encodeURIComponent(ds)+(rep?'&recur='+encodeURIComponent('RRULE:FREQ='+rep):'');
     aw.innerHTML=`<span style="color:var(--ink);font-weight:400">Pronto. <a target="_blank" rel="noopener" style="font-weight:600;color:var(--hot)" href="${esc(u)}">Abrir no Google Agenda e salvar</a>. Por aqui, os avisos seguem o padrão da sua agenda. Para gravar também o e-mail, use a versão online da Estação.</span>`;return}
    const over=r.av.map(a=>({method:a.method,minutes:a.minutes}));
@@ -899,15 +918,16 @@ P.agenda={t:'Agenda',dep:['agenda'],h:()=>{const p=agPref(),k=AG[p.tipo]?p.tipo:
     setTimeout(()=>mcp.invalidate(CAL,'list_events').catch(()=>{}),2500);btn.disabled=false}
    catch(x){aw.textContent=calErro(x,true);btn.disabled=false;btn.textContent='Salvar no Google Agenda'}}},
  up(){const b=$('#al');if(!b)return;
+  if(HUB&&crmEm&&$('#anl')&&!$('#anl').children.length){$('#anl').innerHTML=ativos().map(c=>`<option value="${esc(c.Nome)}">`).join('');$('#ail').innerHTML=C.im.map(o=>`<option value="${esc(o.Nome)}">${esc(o.Bairro||'')}</option>`).join('')}
   if(!mcp&&!window.claude){if(!b.querySelector('iframe'))b.innerHTML=`<iframe title="Sua agenda do Google" style="width:100%;height:420px;border:1.5px solid var(--line);border-radius:16px;background:#fff" src="https://calendar.google.com/calendar/embed?src=arturconstante%40gmail.com&ctz=America%2FSao_Paulo&mode=AGENDA&hl=pt_BR&showTitle=0&showPrint=0&showCalendars=0&showTz=0"></iframe><p class="mut" style="margin-top:12px">Se seus compromissos não aparecerem aqui, entre na sua conta do Google neste navegador ou use a versão online.</p><p><a class="btn alt" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/u/0/r">Abrir Google Agenda</a></p>`;return}
   const em=lidoEm||evDe,pe=`${evErr}<div class="row" style="margin-top:14px">${em&&ev?`<span class="mut" style="flex:1">Lido do Google Agenda ${ymd(new Date(em))===ymd(new Date())?'às '+pad(new Date(em).getHours())+':'+pad(new Date(em).getMinutes()):'em '+quando(new Date(em))}</span>`:''}<button type="button" class="btn alt" id="ac1" ${lendo?'disabled':''}>${lendo?'Lendo':'Atualizar'}</button></div>`,liga=()=>{const c=$('#ac1');if(c)c.onclick=lerAgenda};
   if(!ev){b.innerHTML=(evErr?'':'<p class="mut">Lendo sua agenda.</p>')+pe;liga();return}
-  const t=ymd(new Date()),l=ev.filter(e=>e.start&&(evDay(e)>=t||(e.end?.date||'')>t)).sort((a,c)=>new Date(a.start.dateTime||a.start.date+'T00:00')-new Date(c.start.dateTime||c.start.date+'T00:00'));
-  b.innerHTML=l.length?`<ul class="list">${l.map(e=>{const c=Object.values(AG).find(a=>a.cor===String(e.colorId));return `<li><div style="flex:0 0 96px"><b>${evDay(e)<=t?'Hoje':day(evDay(e))}</b>${evHour(e)}</div><div class="x"><b>${esc(e.summary||'Sem título')}</b>${c?`<span class="tipo"><i style="background:${c.c}"></i>${c.n}</span>`:''}${e.location?`<span class="mut">${esc(e.location)}</span>`:''}</div>${/^https:\/\//.test(e.htmlLink||'')?`<a class="ic" target="_blank" rel="noopener" href="${esc(e.htmlLink)}" aria-label="Abrir no Google Agenda para editar">${ic(I.ex)}</a>`:''}</li>`}).join('')}</ul>`:'<p>Nenhum compromisso nos próximos 30 dias.</p>';b.insertAdjacentHTML('beforeend',pe);liga()}};
+  const t=ymd(new Date()),vd=HUB&&crmEm?visA().filter(v=>isoD(v.Data)>=t&&isoD(v.Data)<=plus(31)):[],doEv=e=>vd.find(v=>v.ID===String(e.visita||''))||vd.find(v=>!e.visita&&isoD(v.Data)===evDay(e)&&v.Hora===evHour(e)&&(e.summary||'').includes(v.Cliente)),com=new Set(),l0=ev.filter(e=>e.start&&(evDay(e)>=t||(e.end?.date||'')>t)).map(e=>{const v=doEv(e);if(v)com.add(v.ID);return{...e,v}}),l=[...l0,...vd.filter(v=>!com.has(v.ID)).map(v=>({v,so:1,summary:'Visita: '+v.Cliente,location:v.Local,colorId:'6',start:{dateTime:isoD(v.Data)+'T'+(/^\d\d:\d\d$/.test(v.Hora)?v.Hora:'00:00')}}))].sort((a,c)=>new Date(a.start.dateTime||a.start.date+'T00:00')-new Date(c.start.dateTime||c.start.date+'T00:00'));
+  b.innerHTML=l.length?`<ul class="list">${l.map(e=>{const c=Object.values(AG).find(a=>a.cor===String(e.colorId));return `<li><div style="flex:0 0 96px"><b>${evDay(e)<=t?'Hoje':day(evDay(e))}</b>${evHour(e)}</div><div class="x"><b>${esc(e.summary||'Sem título')}</b>${c?`<span class="tipo"><i style="background:${c.c}"></i>${c.n}</span>`:''}${e.location?`<span class="mut">${esc(e.location)}</span>`:''}${e.so?'<span class="late">Só no CRM, ainda não está no Google Agenda.</span>':''}${e.v&&cliP(e.v['ID do cliente'])?`<div class="row" style="margin-top:8px"><button type="button" class="btn alt" data-cli="${esc(e.v['ID do cliente'])}">Abrir ficha</button></div>`:''}</div>${/^https:\/\//.test(e.htmlLink||'')?`<a class="ic" target="_blank" rel="noopener" href="${esc(e.htmlLink)}" aria-label="Abrir no Google Agenda para editar">${ic(I.ex)}</a>`:''}</li>`}).join('')}</ul>`:'<p>Nenhum compromisso nos próximos 30 dias.</p>';b.insertAdjacentHTML('beforeend',pe);liga()}};
 
 const dcfg=()=>S.config.find(x=>x.id==='disparo')||{};
 /* ---------- disparador ---------- */
-const EU={email:'arturconstante@gmail.com',fone:'5521972558848'},GM='Gmail',LIM=HUB?90:400,MAXC=1500;
+const EU={email:'arturconstante@gmail.com',fone:'5521983315202'},GM='Gmail',LIM=HUB?90:400,MAXC=1500;
 const CN={email:{n:'E-mail',v:'enviado',vs:'enviados'},whats:{n:'WhatsApp'},sms:{n:'SMS'}};
 const MODP=[
  {n:'Novidade',a:'Uma oportunidade para você',m:'Olá, {nome}!\n\nSurgiu uma oportunidade que combina com o que você procura. Posso te enviar os detalhes?'},
@@ -921,7 +941,7 @@ const dest=(c,k)=>{if(k==='email')return mailOk(c.email)?c.email.trim().toLowerC
 const foneB=d=>d.startsWith('55')&&d.length>11?`(${d.slice(2,4)}) ${d.slice(4,-4)}-${d.slice(-4)}`:'+'+d;
 const prim=n=>(n||'').trim().split(/\s+/)[0]||'';
 const monta=(t,n)=>{const p=prim(n);t=p?t.replace(/\{nome\}/gi,p):t.replace(/,?[ ]*\{nome\}/gi,'');return n?t.replace(/\{nome_completo\}/gi,n.trim()):t.replace(/,?[ ]*\{nome_completo\}/gi,'')};
-const ROD={email:'\n\nArtur Constante\nCorretor de imóveis, CRECI 58.783\nWhatsApp (21) 97255-8848\n\nPara não receber mais mensagens, responda SAIR.',whats:'\n\nArtur Constante, CRECI 58.783\nPara não receber mais, responda SAIR.',sms:' Artur Constante. Responda SAIR para parar.'};
+const ROD={email:'\n\nArtur Constante\nCorretor de imóveis, CRECI 58.783\nWhatsApp (21) 98331-5202\n\nPara não receber mais mensagens, responda SAIR.',whats:'\n\nArtur Constante, CRECI 58.783\nPara não receber mais, responda SAIR.',sms:' Artur Constante. Responda SAIR para parar.'};
 const corpo=(c,n)=>monta(c.msg,n)+ROD[c.canal],semAc=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'');
 const smsN=t=>{const g=/^[\n\r !"#$%&'()*+,\-./0-9:;<=>?@A-Za-z_¡£¥§¿ÄÅÆÇÉÑÖØÜßàäåæèéìñòöøùü]*$/.test(t),l=t.length,[a,b]=g?[160,153]:[70,67];return{l,n:l<=a?1:Math.ceil(l/b),g}};
 const abre=(c,x)=>c.canal==='whats'?`https://wa.me/${x.d}?text=${encodeURIComponent(corpo(c,x.n))}`:c.canal==='sms'?`sms:+${x.d}?&body=${encodeURIComponent(corpo(c,x.n))}`:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(x.d)}&su=${encodeURIComponent(monta(c.assunto,x.n))}&body=${encodeURIComponent(corpo(c,x.n))}`;
@@ -1231,7 +1251,7 @@ function capacidade(c,planta){ var lo=0,hi=Math.max(c.preco*3,200000); for(var k
 function plantaCfg(c,card){ var mm=c.parcela; /* compromisso: durante a obra, até o valor da parcela que a renda permite */
   if(card&&card.dataset.admin) return {meses:window.__mesesAdm(card.dataset.entrega),arrec:1,mensal:mm,admin:true,entrega:card.dataset.entrega||''};
   if(card&&card.dataset.entrega&&window.__mesesAteEntrega(card.dataset.entrega)) return {meses:window.__mesesAteEntrega(card.dataset.entrega),arrec:window.__arrec(card.dataset.arrecadacao),mensal:mm,entrega:card.dataset.entrega};
-  return {meses:st.plObra||36,arrec:(st.plArrec||30)/100,mensal:mm}; }
+  return {meses:st.plM||36,arrec:(st.plArrec||30)/100,mensal:mm}; }
 function refAtual(){ var c=calc(); var par=c.rendaInf?c.lim:(st.modo==='parcela'?st.valor:0); return window.__refRenda(par,st.prazo||420,st.juros); }
 function prazoMax(){ var d=nascData(st.nasc); if(!d) return st.nasc?0:PRAZO_MAX; /* sem data: 35 anos, como na página inicial do site */ var id=idadeMeses(d); if(id<18*12) return -1; return Math.min(PRAZO_MAX,IDADE_LIM_MESES-id); }
 window.__refRenda=function(parcela,prazo,juros){
@@ -1242,8 +1262,8 @@ window.__refRenda=function(parcela,prazo,juros){
 return{calc,capacidade,avaliar,plantaCfg,refAtual,prazoMax,docDe,nascData,idadeMeses,fmtPrazo}};
 return{custos,sac,num,analise,fluxo:window.__fluxoPlanta,ehAdm:window.__ehAdm,data:window.__entregaData,TETO:TETO_SFH,JP:JUROS_PAD,JM:JUROS_MIN,CR:COMPROM}})();
 const b0=n=>'R$ '+Math.round(n).toLocaleString('pt-BR'),b2=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),SH='1aDVzqU9Y0TnDg-3-fZcvMtgu8Oh4qKIlm237MpFMYDQ';
-let sA={modo:'renda',valor:0,renda:0,ent:0,fgts:0,dividas:0,nasc:'',prazo:420,juros:12.3,docAbate:true,plObra:36,plArrec:30},sI={tipo:'pronto',preco:0,ent:0,fgts:0,prazo:420,juros:12.3,renda:0,entrega:'',arrec:'30',sfh:false,nome:'',cod:'',ficha:0},sAba='bolso',imv=null,imvE='';
-try{const q=JSON.parse(localStorage.getItem('estacao-sim')||'{}');sA={...sA,...q.a};sI={...sI,...q.i};sAba=q.t||sAba}catch{}
+let sA={modo:'renda',valor:0,renda:0,ent:0,fgts:0,dividas:0,nasc:'',prazo:420,juros:12.3,docAbate:true,plM:0,plArrec:30},sI={tipo:'pronto',preco:0,ent:0,fgts:0,prazo:420,juros:12.3,renda:0,entrega:'',arrec:'30',sfh:false,nome:'',cod:'',ficha:0},sAba='bolso',imv=null,imvE='';
+try{const q=JSON.parse(localStorage.getItem('estacao-sim')||'{}');sA={...sA,...q.a};delete sA.plObra;sI={...sI,...q.i};sAba=q.t||sAba}catch{}
 const gSim=()=>{try{localStorage.setItem('estacao-sim',JSON.stringify({a:sA,i:sI,t:sAba}))}catch{}};
 const csv=t=>{const R=[];let f='',r=[],q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}r.push(f);R.push(r);return R};
 // mesma planilha e mesmas regras do site
@@ -1266,26 +1286,32 @@ function resBolso(){const A=SITE.analise(sA),mx=A.prazoMax(),o=$('#zo'),h=$('#zh
  if(sA.nasc&&(!d||mx<60)){rg.parentNode.hidden=true;h.className='late';h.textContent=!d?(sA.nasc.length<10?'Complete a data: dd/mm/aaaa.':'Data inválida.'):mx===-1?'É preciso ter 18 anos ou mais para financiar.':'Idade e prazo não podem passar de 80 anos e 6 meses. O prazo que sobra é menor que 60 meses.';o.innerHTML='';poe('');return}
  if(!sA.prazo||sA.prazo>mx)sA.prazo=mx;rg.max=mx;rg.value=sA.prazo;$('#zpt').textContent=A.fmtPrazo(sA.prazo);h.textContent=sA.nasc?'Máximo para a idade: '+A.fmtPrazo(mx)+'.':'Sem a data de nascimento, uso o máximo de 35 anos.';
  if(!sA.valor||!sA.ent){o.innerHTML=`<p>Preencha ${sA.valor?'':sA.modo==='renda'?'a renda':'a parcela'}${sA.valor||sA.ent?'':' e '}${sA.ent?'':'a entrada'} para ver o resultado.</p>`;poe('');return}
- const c=A.calc(),cs=SITE.custos(c.preco,false),cH=SITE.custos(c.preco,true),doc=A.docDe(c.preco),eU=Math.min(c.entLiq,c.preco),fU=Math.max(Math.min(c.recursos,c.preco)-eU,0),tot=eU+doc,r=A.refAtual(),pl=A.plantaCfg(c),pp=A.capacidade(c,pl),a=A.avaliar(pp,0,c,pl),an=Math.round(sA.prazo/12),S=m=>SITE.analise({...sA,...m}).calc().preco,E=[['Mais R$ 20 mil de entrada',S({ent:sA.ent+20000})],['Mais R$ 3 mil de renda',S(sA.modo==='renda'?{valor:sA.valor+3000}:{valor:sA.valor+900,renda:sA.renda?sA.renda+3000:0})],...(sA.prazo<mx?[['Prazo máximo, '+A.fmtPrazo(mx),S({prazo:mx})]]:[])];
+ const c=A.calc(),cs=SITE.custos(c.preco,false),cH=SITE.custos(c.preco,true),doc=A.docDe(c.preco),eU=Math.min(c.entLiq,c.preco),fU=Math.max(Math.min(c.recursos,c.preco)-eU,0),tot=eU+doc,r=A.refAtual(),an=Math.round(sA.prazo/12),S=m=>SITE.analise({...sA,...m}).calc().preco,E=[['Mais R$ 20 mil de entrada',S({ent:sA.ent+20000})],['Mais R$ 3 mil de renda',S(sA.modo==='renda'?{valor:sA.valor+3000}:{valor:sA.valor+900,renda:sA.renda?sA.renda+3000:0})],...(sA.prazo<mx?[['Prazo máximo, '+A.fmtPrazo(mx),S({prazo:mx})]]:[])];
  o.innerHTML=`<h3>Imóvel pronto</h3>${c.excede?`<p class="late">A parcela de ${b0(c.desejada)} passa do limite desta renda. Usei a máxima, de ${b0(c.lim)}.</p>`:''}${kpi([['Imóvel de até',b0(c.preco)],['Dinheiro em mãos',b0(tot)+(fU?` + ${b0(fU)} de FGTS`:'')],['1ª parcela',b0(c.primeira)],['Última parcela',b0(c.ultima)],['Valor financiado',b0(c.fin)],['Renda mínima',b0(c.rendaMin)]])}
  ${tbl([['Entrada',b0(eU)],...(fU?[['FGTS',b0(fU)]]:[]),...(cs?[['ITBI',b0(cs.itbi)],['Escritura',b0(cs.esc)],['Registro',b0(cs.reg)]]:[]),['Documentação',b0(doc),'f']])}
  <p>${c.limitante==='entrada'?`O que limita hoje é a <b>entrada</b>. A parcela comportaria um imóvel de até ${b0(c.precoParc)}.`:'O que limita hoje é a <b>parcela</b>.'}${tot-sA.ent>1?` Faltam ${b0(tot-sA.ent)} para a documentação.`:''}${c.fgtsPerdido?` O FGTS só vale até ${b0(SITE.TETO)}, por isso o valor parou nesse teto.`:''}${cH?` Na primeira compra pelo SFH, a documentação cai para cerca de ${b0(cH.doc)}.`:''}</p>
  ${r?`<h3>Entrada ideal para esta ${c.rendaInf?'renda':'parcela'}</h3>${tbl([['Imóvel possível',b0(r.imovel)],['Parcela',b0(r.parcela)],['Entrada, 20%',b0(r.entrada)],['Documentação',b0(r.doc)],['Total ideal',b0(r.total),'f']])}`:''}
  <h3>E se?</h3>${tbl(E.map(([k,v])=>[k,`${b0(v)}<small>${v-c.preco>=1?'mais '+b0(v-c.preco):'não muda'}</small>`]))}
- <h3>Na planta</h3><div class="two"><label>Obra<select id="zb">${[24,30,36,42,48].map(v=>`<option ${v===sA.plObra?'selected':''} value="${v}">${v} meses</option>`).join('')}</select></label></div>
- ${kpi([['Imóvel de até',b0(pp)],['Sinal, 10%',b0(a.sinal)],['Durante a obra, 20%',b0(a.saldo)],[`Em ${pl.meses} meses`,b0(a.mObra)+' por mês'],['Nas chaves, 70%',b0(pp*(1-pl.arrec))],['1ª parcela do banco',b0(a.parc)]])}<p class="mut">${pp>c.preco+999?'':'Para este perfil, comprar pronto rende mais. '}${a.fg?`Com ${b0(a.fg)} de FGTS, o banco financia ${b0(a.fin)}`:`O banco financia ${b0(a.fin)}`} em ${a.n} meses.${a.mensalNec<a.mObra-1?` Usando o dinheiro que sobra do sinal e do cartório, a obra cai para ${b0(a.mensalNec)} por mês.`:a.mensalNec>a.mObra+1?` Para juntar também o ITBI e o cartório, reserve ${b0(a.mensalNec)} por mês na obra.`:''} Valores de hoje, sem a correção do INCC.</p>`;
- poe(`Imóvel de até ${b0(c.preco)}\n1ª parcela: ${b0(c.primeira)}\nÚltima parcela: ${b0(c.ultima)}\nFinanciamento: ${b0(c.fin)} em ${sA.prazo} meses (${an} anos), juros de ${String(sA.juros).replace('.',',')}% ao ano\nEntrada: ${b0(eU)}${fU?`\nFGTS: ${b0(fU)}`:''}\nITBI e cartório: ${b0(doc)}\nTotal em mãos: ${b0(tot)}\nRenda mínima: ${b0(c.rendaMin)}\n\nNa planta: até ${b0(pp)}, com sinal de ${b0(a.sinal)} (10%), ${b0(a.saldo)} durante a obra (20%), em ${pl.meses} parcelas de ${b0(a.mObra)}, e ${b0(pp*(1-pl.arrec))} nas chaves (70%).`,{t:`Imóvel de até ${b0(c.preco)}`,s:`Financiamento em ${A.fmtPrazo(sA.prazo)}, juros de ${String(sA.juros).replace('.',',')}% ao ano`,
-  k:[['1ª parcela',b0(c.primeira)],['Última parcela',b0(c.ultima)],['Valor financiado',b0(c.fin)],['Renda mínima',b0(c.rendaMin)]],
-  l:[['Para comprar pronto',[['Entrada',b0(eU)],...(fU?[['FGTS',b0(fU)]]:[]),['ITBI e cartório',b0(doc)],[fU?'Total, sem contar o FGTS':'Total necessário',b0(tot),1]]],['Para comprar na planta',[['Imóvel de até',b0(pp)],['Sinal, 10%',b0(a.sinal)],['Durante a obra, 20%',b0(a.saldo)],[`Em ${pl.meses} meses`,b0(a.mObra)+' por mês'],['Nas chaves, 70%',b0(pp*(1-pl.arrec))],['1ª parcela do financiamento',b0(a.parc),1]]]],n:'Valores estimados, sujeitos à análise de crédito do banco. Não incluem seguros e tarifas. Na planta, as parcelas e o saldo são corrigidos pelo INCC até as chaves.'});
- $('#zb').onchange=e=>{sA.plObra=+e.target.value;gSim();resBolso()};}
+ <h3>Na planta</h3><div class="two"><label>Meses de obra<input id="zb" inputmode="numeric" maxlength="3" placeholder="Digite os meses" value="${sA.plM||''}"></label></div><div id="zpo"></div>`;
+ const jr=String(sA.juros).replace('.',',')+'% ao ano',planta=()=>{const M=sA.plM,ok=M>0&&M<=120;let L=null,h=M?'<p class="late">Digite um prazo de 1 a 120 meses.</p>':'<p class="mut">Digite os meses de obra para ver a compra na planta. Sem esse número, a simulação do cliente sai só com o imóvel pronto.</p>';
+  if(ok){const pl=A.plantaCfg(c),pp=A.capacidade(c,pl),a=A.avaliar(pp,0,c,pl),ms=`Fluxo em ${M} ${M===1?'mês':'meses'}`,q=[['Imóvel de até',b0(pp)],['Sinal, 10%',b0(a.sinal)],['Durante a obra, 20%',b0(a.saldo)],[ms,'A combinar'],['Nas chaves, 70%',b0(pp*(1-pl.arrec))]];
+   if(pp<1000)h='<p class="late">Com estes dados, a compra na planta não cabe neste prazo de obra.</p>';
+   else{L=['Para comprar na planta',[...q,['1ª parcela do financiamento',b0(a.parc),1]]];
+   h=`${kpi([...q,['1ª parcela do banco',b0(a.parc)]])}<p class="mut">${pp>c.preco+999?'':'Para este perfil, comprar pronto rende mais. '}${a.fg?`Com ${b0(a.fg)} de FGTS, o banco financia ${b0(a.fin)}`:`O banco financia ${b0(a.fin)}`} em ${a.n} meses. O fluxo de pagamento da obra é a combinar com a construtora.${a.mensalNec>a.mObra+1?` Reserve também ${b0(a.doc)} para o ITBI e o cartório.`:''} Valores de hoje, sem a correção do INCC.</p>`}}
+  $('#zpo').innerHTML=h;
+  const d={t:`Imóvel de até ${b0(c.preco)}`,k:[],l:[['Para comprar pronto',[['Entrada',b0(eU)],...(fU?[['FGTS',b0(fU)]]:[]),['ITBI e cartório',b0(doc)],[fU?'Total, sem contar o FGTS':'Total necessário',b0(tot),1]]],...(L?[L]:[])],
+   z:{s:`Financiamento em ${sA.prazo} meses${sA.prazo%12?'':` (${an} anos)`}, juros de ${jr}`,p:A.fmtPrazo(sA.prazo),j:jr,r:[['1ª parcela',b0(c.primeira)],['Última parcela',b0(c.ultima)],['Valor financiado',b0(c.fin)],['Renda mínima',b0(c.rendaMin)]]},
+   n:'Valores estimados, sujeitos à análise de crédito do banco. Não incluem seguros e tarifas.'+(L?' Na planta, as parcelas e o saldo são corrigidos pelo INCC até as chaves.':'')};
+  poe(corpoTx(d).replace(/\*/g,''),d)};
+ planta();$('#zb').oninput=e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;sA.plM=+v;gSim();planta()};}
 const arrI=()=>{const n=parseFloat(String(sI.arrec).replace(',','.'))||30;return n>1?n/100:n},entMinI=()=>sI.tipo==='planta'?Math.round(sI.preco*arrI()):sI.ficha||Math.round(sI.preco*(sI.tipo==='pronto'?.2:.1));
 function resImovel(){const o=$('#zo'),p=sI.preco,adm=sI.tipo==='adm',pl=sI.tipo!=='pronto';document.querySelectorAll('[data-pl]').forEach(x=>x.hidden=!pl);if(sI.tipo==='planta'&&sI.ent<entMinI()){sI.ent=entMinI();$('#ic').value=b0(sI.ent)}$('#icl').firstChild.textContent=sI.tipo==='planta'?`Pago até as chaves, ${Math.round(arrI()*100)}%`:'Entrada';$('#ift').textContent=sI.tipo==='planta'?`Financiamento dos ${Math.round(100-arrI()*100)}% nas chaves`:'Financiamento';$('#if').hidden=!p||adm;
  if(!p){o.innerHTML='<p>Escolha um imóvel ou digite o valor.</p>';poe('');return}
  let h='',K1=[],L1=[],tx=`${sI.nome?sI.nome+'\n':''}Valor do imóvel: ${b0(p)}\n`;const f=pl?SITE.fluxo(p,sI.entrega,sI.arrec,adm):null;
  if(pl&&!f)h+='<h3>Pagamento na planta</h3><p>Informe a entrega das chaves, por exemplo 12/2028.</p>';
- if(f){const A=Math.round(f.arrec*100);h+=adm?`<h3>Obra por administração</h3>${kpi([['Sinal, 10%',b0(f.sinal)],[`Na obra, ${f.meses} meses`,b0(f.mensal)+' por mês'],['Total na obra, 90%',b0(f.obra)],['Renda de referência',b0(f.mensal/.3)]])}<p class="mut">Quitado na entrega das chaves, sem financiamento.${f.entrega?'':' Sem data de entrega, uso 36 meses.'} As parcelas costumam ser corrigidas pelo INCC.</p>`:`<h3>Pagamento na planta</h3>${kpi([['Sinal, 10%',b0(f.sinal)],[`Durante a obra, ${A-10}%`,b0(f.obra)],[`Em ${f.meses} meses`,b0(f.mensal)+' por mês'],[`Nas chaves, ${100-A}%`,b0(f.chaves)]])}<p class="mut">Entrega em ${f.entrega}, ${f.meses} meses. Valores de hoje: com o INCC, o saldo das chaves pode chegar a cerca de ${b0(f.chavesCorr)}.</p>`;
-  K1=adm?[['Sinal, 10%',b0(f.sinal)],[`Na obra, ${f.meses} meses`,b0(f.mensal)+' por mês'],['Total na obra',b0(f.obra)],['Nas chaves','Quitado']]:[['Sinal, 10%',b0(f.sinal)],[`Durante a obra, ${A-10}%`,b0(f.obra)],[`Em ${f.meses} meses`,b0(f.mensal)+' por mês'],[`Nas chaves, ${100-A}%`,b0(f.chaves)]];
-  tx+=`Sinal (10%): ${b0(f.sinal)}\nDurante a obra${adm?'':` (${A-10}%)`}: ${f.meses} parcelas de ${b0(f.mensal)}\n${adm?'Quitado na entrega das chaves\n':`Nas chaves (${100-A}%): ${b0(f.chaves)}\n`}`}
+ if(f){const A=Math.round(f.arrec*100);h+=adm?`<h3>Obra por administração</h3>${kpi([['Sinal, 10%',b0(f.sinal)],[`Na obra, ${f.meses} meses`,b0(f.mensal)+' por mês'],['Total na obra, 90%',b0(f.obra)],['Renda de referência',b0(f.mensal/.3)]])}<p class="mut">Quitado na entrega das chaves, sem financiamento.${f.entrega?'':' Sem data de entrega, uso 36 meses.'} As parcelas costumam ser corrigidas pelo INCC.</p>`:`<h3>Pagamento na planta</h3>${kpi([['Sinal, 10%',b0(f.sinal)],[`Durante a obra, ${A-10}%`,b0(f.obra)],[`Fluxo em ${f.meses} meses`,'A combinar'],[`Nas chaves, ${100-A}%`,b0(f.chaves)]])}<p class="mut">Entrega em ${f.entrega}, ${f.meses} meses. Valores de hoje: com o INCC, o saldo das chaves pode chegar a cerca de ${b0(f.chavesCorr)}.</p>`;
+  K1=adm?[['Sinal, 10%',b0(f.sinal)],[`Na obra, ${f.meses} meses`,b0(f.mensal)+' por mês'],['Total na obra',b0(f.obra)],['Nas chaves','Quitado']]:[['Sinal, 10%',b0(f.sinal)],[`Durante a obra, ${A-10}%`,b0(f.obra)],[`Fluxo em ${f.meses} meses`,'A combinar'],[`Nas chaves, ${100-A}%`,b0(f.chaves)]];
+  tx+=`Sinal (10%): ${b0(f.sinal)}\nDurante a obra${adm?`: ${f.meses} parcelas de ${b0(f.mensal)}`:` (${A-10}%): ${b0(f.obra)}, a combinar fluxo de pagamento`}\n${adm?'Quitado na entrega das chaves\n':`Nas chaves (${100-A}%): ${b0(f.chaves)}\n`}`}
  if(!adm){const ok=p<=SITE.TETO,mi=entMinI(),ent=sI.ent,fg=ok?sI.fgts:0,rec=Math.min(ent+fg,p),pv=Math.max(p-rec,0),i=Math.pow(1+sI.juros/100,1/12)-1,c=SITE.sac(pv,sI.prazo,sI.juros),rm=c.primeira/SITE.CR,r=sI.renda;$('#ifg').disabled=!ok;$('#ifg').placeholder=ok?'R$ 0':'Não se aplica';
   const rE=pl?'Pago até as chaves':'Entrada';h+=`<h3>${pl?'Financiamento nas chaves':'Parcelas do financiamento'}</h3>${ent&&ent<mi?`<p class="late">${pl?'Até as chaves, o mínimo':'A entrada mínima'} deste imóvel é ${b0(mi)}.</p>`:''}${tbl([['Valor do imóvel',b2(p)],[rE,b2(ent)],...(fg?[['FGTS',b2(fg)]]:[]),['Valor financiado',b2(pv)],['1ª parcela',b2(c.primeira),'f'],['Última parcela',b2(c.ultima)],['Renda familiar mínima',b2(rm),'f']])}${ok?'':`<p class="mut">Acima de ${b0(SITE.TETO)}, sem FGTS e com juros de mercado.</p>`}`;
   tx+=`\nFinanciamento${pl?' nas chaves':''} pela Tabela SAC\n${rE}: ${b0(ent)}${fg?`\nFGTS: ${b0(fg)}`:''}\nValor financiado: ${b0(pv)} em ${sI.prazo/12} anos, juros de ${String(sI.juros).replace('.',',')}% ao ano\n1ª parcela: ${b0(c.primeira)}\nÚltima parcela: ${b0(c.ultima)}\nRenda mínima: ${b0(rm)}\n`;
@@ -1294,13 +1320,16 @@ function resImovel(){const o=$('#zo'),p=sI.preco,adm=sI.tipo==='adm',pl=sI.tipo!
  const k=SITE.custos(p,sI.sfh);h+=`<h3>Custo de aquisição</h3>${k?tbl([['Preço do imóvel',b2(p)],['ITBI, 3%',b2(k.itbi)],['Escritura',b2(k.esc)],['Registro',b2(k.reg)],['Total de documentação',b2(k.doc),'f'],['Total estimado',b2(k.total),'f']]):'<p>Valor acima do teto da tabela. Consulte o cartório.</p>'}<label class="chk"><input type="checkbox" id="is" ${sI.sfh?'checked':''}>Primeira compra residencial pelo SFH, com 50% de desconto na escritura e no registro</label>`;if(k){tx+=`\nITBI e cartório: ${b0(k.doc)}`;L1.push(['Documentação'+(sI.sfh?', primeira compra pelo SFH':''),[['ITBI, 3%',b0(k.itbi)],['Escritura e registro',b0(k.esc+k.reg)],['Total da documentação',b0(k.doc),1]]])}
  o.innerHTML=h;poe(tx,{t:sI.nome||'Imóvel de '+b0(p),s:[sI.nome&&b0(p),sI.nome&&imv?.find(q=>q.cod===sI.cod)?.bairro,f?.entrega&&'entrega em '+f.entrega].filter(Boolean).join(', '),k:K1,l:L1,n:'Valores estimados, sujeitos à análise de crédito e à disponibilidade do imóvel. Não incluem seguros e tarifas do banco.'+(pl&&f?adm?' As parcelas da obra costumam ser corrigidas pelo INCC.':' As parcelas da obra e o saldo são corrigidos pelo INCC até as chaves.':'')});$('#is').onchange=e=>{sI.sfh=e.target.checked;gSim();resImovel()};const u=$('#iu');if(u)u.onclick=()=>{sI.ent=+u.dataset.e;$('#ic').value=b0(sI.ent);gSim();resImovel()}}
 /* ---------- simulação para o cliente: texto de WhatsApp, imagem e PDF com a marca ---------- */
-const MEU={fone:'5521972558848',ver:'(21) 97255-8848',mail:'arturconstante@gmail.com',link:'https://wa.me/5521972558848'};
-// QR code de https://wa.me/5521972558848
-const QR='1fc21bd7f/1046f5541/1757aeb5d/1758e4f5d/174be265d/104329541/1fd55557f/aee200/3624c60c/a981d3b4/1b562caa7/683422bf/1a49a9e51/e3fe3f82/1657f4094/199b2c216/1ccd0005c/585555db/7e064a0f/1a1d5b7af/17c1e5468/120461976/14c159a75/132a9b72d/1cdba47fb/1a62f10/1fd61735c/1040aed16/1759bfff2/175a08da2/17476811b/1048ef44b/1fcdc1114'.split('/');
+const MEU={fone:'5521983315202',ver:'(21) 98331-5202',mail:'arturconstante@gmail.com',link:'https://wa.me/5521983315202'};
+// QR code de https://wa.me/5521983315202
+const QR='1fc4c0b7f/10457b641/174e8a25d/17459535d/1750cd75d/104c5f241/1fd55557f/1e3b500/673befd0/d82f1fc5/950ac383/1e2cad031/15fb5488a/139c29c08/e5ed09b4/15875dee7/127424978/b96db655/976bfce4/2ed5411/1e8c0d4e/151a18d07/6c5a2b51/b85164a3/1165d41f0/1313d1e/1fdba7b58/104676117/174cd77f6/175982f2c/1751b35c0/104b617c5/1fc4e5830'.split('/');
 let simN='',simDD=null;
 const poe=(tx,dd)=>{P.sim.tx=tx;simDD=tx?dd:null;const x=$('#sx');if(x)x.innerHTML=''};
-const zapTx=(d,n)=>`Olá${n?', '+n:''}! Aqui é o Artur Constante.\nSegue a sua simulação:\n\n*${d.t}*${d.s?'\n'+d.s:''}\n\n${d.k.map(([a,b])=>`${a}: *${b}*`).join('\n')}${d.l.map(([h,r])=>`\n\n*${h}*\n${r.map(([a,b])=>`${a}: ${b}`).join('\n')}`).join('')}\n\n_${d.n}_\n\n*Artur Constante*\nCorretor de Imóveis, CRECI/RJ 58.783\nWhatsApp: ${MEU.ver}\n${MEU.link}`;
+// ordem do texto: pronto, planta e, por último, o financiamento (d.z)
+const corpoTx=d=>`*${d.t}*${d.s?'\n'+d.s:''}${d.k.length?'\n\n'+d.k.map(([a,b])=>`${a}: *${b}*`).join('\n'):''}${d.l.map(([h,r])=>`\n\n*${h}*\n${r.map(([a,b])=>`${a}: ${b}`).join('\n')}`).join('')}${d.z?`\n\n${d.z.s}\n\nSAC\n${d.z.r.map(([a,b])=>`${a}: *${b}*`).join('\n')}`:''}`;
+const zapTx=(d,n)=>`Olá${n?', '+n:''}! Aqui é o Artur Constante.\nSegue a sua simulação:\n\n${corpoTx(d)}\n\n_${d.n}_\n\n*Artur Constante*\nCorretor de Imóveis, CRECI/RJ 58.783\nWhatsApp: ${MEU.ver}\n${MEU.link}`;
 async function arte(d,n,pdf){
+  if(d.z)d={...d,l:[...d.l,['Financiamento, Tabela SAC',[['Prazo',d.z.p],['Juros',d.z.j],...d.z.r]]]};
   await Promise.all(['300 90px "AC Logo"','600 50px "Cormorant"','400 20px Figtree','600 20px Figtree','700 20px Figtree'].map((f,i)=>document.fonts.load(f,i?'Aç':'AC'))).catch(()=>{});
   const W=1080,M=60,c=document.createElement('canvas'),g=c.getContext('2d'),AZ='#0d1a2b',OU='#c9a66b',FS=' Figtree,system-ui,sans-serif',SE='"Cormorant",Georgia,serif';
   const t=(x,s,X,Y,f,cor,al='left')=>{x.font=f;x.fillStyle=cor;x.textAlign=al;x.fillText(s,X,Y)},esp=(x,s,X,Y,f,cor,e)=>{x.font=f;x.fillStyle=cor;x.textAlign='left';for(const q of s){x.fillText(q,X,Y);X+=x.measureText(q).width+e}return X-e},rr=(x,X,Y,w,h,r,cor)=>{x.fillStyle=cor;x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
@@ -1356,7 +1385,7 @@ function mostraSim(tipo){if(!simDD){toast('Preencha a simulação primeiro.');re
     $('#sd').onclick=()=>baixa(b,nomeArq()+'.png');$('#sp').onclick=async()=>{try{baixa(await pdfSim(await arte(a,simN,true)),nomeArq()+'.pdf')}catch{toast('Não consegui montar o PDF.')}}}
   x.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})}
 P.sim={t:'Simulador',dep:['crm'],up(){if(!$('#sfs'))simFicha()},h:()=>`<div class="abas" role="tablist"><button type="button" role="tab" data-s="bolso">Quanto cabe no bolso</button><button type="button" role="tab" data-s="imovel">Um imóvel</button></div><div id="dt"></div><div class="row" id="sr"><button type="button" class="btn go" id="sc">Texto para WhatsApp</button><button type="button" class="btn" id="sg">Gerar imagem</button><button type="button" class="btn alt" id="zz">Limpar</button></div><div id="sx"></div><div id="sfc"></div><p class="mut" style="margin-top:14px">Mesmo cálculo do site: Tabela SAC, financiamento de até 80%, parcela de até 30% da renda. Na planta: 10% de sinal, 20% durante a obra e 70% financiados nas chaves. É uma estimativa, sem seguros e taxa do banco.</p>`,
- on(){pb.onclick=e=>{const a=e.target.closest('[data-s]');if(a){sAba=a.dataset.s;gSim();this.ir();pb.scrollTop=0}};$('#zz').onclick=()=>{if(sAba==='bolso')sA={...sA,valor:0,renda:0,ent:0,fgts:0,dividas:0,nasc:'',prazo:420,juros:SITE.JP,docAbate:true,plObra:36};else sI={...sI,tipo:'pronto',preco:0,ent:0,fgts:0,prazo:420,juros:SITE.JP,renda:0,entrega:'',arrec:'30',sfh:false,nome:'',cod:'',ficha:0};gSim();this.ir()};
+ on(){pb.onclick=e=>{const a=e.target.closest('[data-s]');if(a){sAba=a.dataset.s;gSim();this.ir();pb.scrollTop=0}};$('#zz').onclick=()=>{if(sAba==='bolso')sA={...sA,valor:0,renda:0,ent:0,fgts:0,dividas:0,nasc:'',prazo:420,juros:SITE.JP,docAbate:true,plM:0};else sI={...sI,tipo:'pronto',preco:0,ent:0,fgts:0,prazo:420,juros:SITE.JP,renda:0,entrega:'',arrec:'30',sfh:false,nome:'',cod:'',ficha:0};gSim();this.ir()};
   $('#sc').onclick=()=>mostraSim('t');$('#sg').onclick=()=>mostraSim('i');this.ir()},
  ir(){pb.querySelectorAll('.abas button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sAba));$('#dt').innerHTML=SB[sAba]();const f=$('#sf'),B=sAba==='bolso',ver=()=>{gSim();B?resBolso():resImovel()};f.onsubmit=e=>e.preventDefault();
   const K=B?{zv:'valor',zr:'renda',zd:'dividas',ze:'ent',zf:'fgts'}:{ip:'preco',ic:'ent',ifg:'fgts',ir:'renda'};
@@ -1525,7 +1554,7 @@ P.hoje={t:'Hoje',dep:['crm','retornos','agenda','config'],h:()=>'<div id="hb"></
    if(a==='tf')ocupa(b,()=>feitaT(id));if(a==='t3')ocupa(b,()=>gravar('tar',id,()=>({Data:brD(plus(3))})));
    if(a==='c7'){const c=cliP(id);ocupa(b,()=>novaT(c,'Falar com '+c.Nome,plus(7))).then(k=>k&&toast('Volta em 7 dias.'))}
    if(a==='vc')ocupa(b,()=>gravar('vis',id,o=>({'Observações':[o['Observações'],'Confirmada em '+brD(hj())].filter(Boolean).join('\n')})));
-   if(a==='vr'||a==='vx'){const k=C.vis.find(v=>v.ID===id)?.['ID do cliente'];ocupa(b,()=>gravar('vis',id,()=>({Status:a==='vr'?'realizada':'cancelada'}))).then(x=>{if(x&&cliP(k)){ficha(k,'hoje',1);toast(a==='vr'?'Visita feita. Registre como foi e marque o próximo passo.':'Visita cancelada. Apague também na agenda e marque o próximo passo.')}})}
+   if(a==='vr'||a==='vx'){const k=C.vis.find(v=>v.ID===id)?.['ID do cliente'];ocupa(b,()=>gravar('vis',id,()=>({Status:a==='vr'?'realizada':'cancelada'}))).then(x=>{if(x&&cliP(k)){ficha(k,'hoje',1);toast(a==='vr'?'Visita feita. Registre como foi e marque o próximo passo.':agOk()?'Visita cancelada no CRM e no Google Agenda. Marque o próximo passo.':'Visita cancelada. Apague também na agenda e marque o próximo passo.')}})}
    if(a==='rf'){const r=S.retornos.find(x=>x.id===id);save('retornos',{...r,feito:true}).then(()=>toast('Feito.','Desfazer',()=>save('retornos',r)))}if(a==='r3')save('retornos',{...S.retornos.find(x=>x.id===id),data:plus(3)})}},
  up(){const b=$('#hb');if(!b)return;const H=hj(),A=plus(1),li=(id,x,r)=>`<li data-id="${esc(id)}"><div class="x">${x}<div class="row" style="margin-top:10px">${r}</div></div></li>`,bt=(a,n,k='alt')=>`<button type="button" class="btn ${k}" data-a="${a}">${n}</button>`;
   const vH=visD(H),vA=visD(A),tA=atras(),rA=pend(),q=chamar(),fo=id=>cliP(id)?.Telefone,evs=(ev||[]).filter(e=>e.start&&evDay(e)===H&&!vH.some(v=>v.Hora===evHour(e)));
@@ -1593,14 +1622,15 @@ const contato=(id,{tipo,res,txt,etapa})=>gravar('cli',id,x=>{const l=jl(x['Inter
 
 /* visita: CRM e Google Agenda */
 const visitaH=c=>{const s=sugere(c).slice(0,8),i=new Set(s.map(x=>x.id)),r=C.im.map(imDe).filter(x=>!i.has(x.id)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')),o=x=>`<option value="${esc(x.id)}">${esc(x.nome)}, ${esc(x.bairro)}</option>`;return `<form id="vf" style="padding-top:8px"><label>Imóvel<select id="v1" required><option value="">Escolha</option>${s.length?`<optgroup label="Combinam com o cliente">${s.map(o).join('')}</optgroup>`:''}<optgroup label="Todos">${r.map(o).join('')}</optgroup></select></label><div class="two"><label>Dia<input type="date" id="v2" min="${plus(1)}" value="${plus(1)}" required></label><label>Horário<select id="v3"><option>10:00</option><option>12:00</option><option>14:00</option><option>16:00</option></select></label></div><p class="late" id="v4" role="alert"></p><button class="btn go">Marcar visita</button></form>`};
-function visitaOn(c,re){const f=$('#vf');if(!f)return;let ja=null;f.onchange=()=>{ja=null;$('#v4').textContent=''};f.onsubmit=async e=>{e.preventDefault();const im=imDe(C.im.find(o=>o.ID===$('#v1').value)),d=$('#v2').value,h=$('#v3').value,w=new Date(d+'T12:00').getDay(),al=$('#v4'),rg=MATCH.regiaoDe(MATCH.semAcento(im.bairro));
+function visitaOn(c,re){const f=$('#vf');if(!f)return;let ja=null,feitoG=false;f.onchange=()=>{ja=null;feitoG=false;$('#v4').textContent=''};f.onsubmit=async e=>{e.preventDefault();const im=imDe(C.im.find(o=>o.ID===$('#v1').value)),d=$('#v2').value,h=$('#v3').value,w=new Date(d+'T12:00').getDay(),al=$('#v4'),rg=MATCH.regiaoDe(MATCH.semAcento(im.bairro));
   if(d<plus(1)){al.textContent='Visitas são marcadas com pelo menos um dia de antecedência.';return}
   if(im.bairro&&!['centro','zona sul'].includes(rg)&&w&&w<6){al.textContent=`Em ${im.bairro} você atende só aos sábados e domingos. Escolha outro dia.`;return}
   const s=new Date(d+'T'+h),q=new Date(+s+36e5),bt=visA().find(v=>v.ID!==ja&&isoD(v.Data)===d&&v.Hora===h),be=ev?.find(x=>x.start?.dateTime&&new Date(x.start.dateTime)<q&&new Date(x.end.dateTime)>s);
   if(bt||be){al.textContent=`Você já tem ${bt?'visita com '+bt.Cliente:'"'+(be.summary||'um compromisso')+'"'} nesse horário.`;return}
   const loc=[im.end,im.bairro].filter(Boolean).join(', ');let ag='';
-  const k=await ocupa(f.querySelector('.btn'),async()=>{if(!ja){const id=novoId();await incluir('vis',{ID:id,Data:brD(d),Hora:h,Cliente:c.Nome,'Imóvel':im.nome,Tipo:'presencial',Finalidade:'visita',Status:'agendada',Local:loc,'Observações':'','ID do cliente':c.ID,'ID do imóvel':im.id});ja=id}
+  const k=await ocupa(f.querySelector('.btn'),async()=>{if(!ja){const id=novoId();if(HUB)HUB.agenda=null;await incluir('vis',{ID:id,Data:brD(d),Hora:h,Cliente:c.Nome,'Imóvel':im.nome,Tipo:'presencial',Finalidade:'visita',Status:'agendada',Local:loc,'Observações':'','ID do cliente':c.ID,'ID do imóvel':im.id});ja=id;feitoG=agOk()}
     await gravar('cli',c.ID,x=>['Novo Lead','Apresentação'].includes(x.Etapa)?etapaP(x,'Visita Agendada'):{});
+    if(feitoG){lerAgenda();return}
     try{const z=parse(await mcp.callTool(CAL,'create_event',{summary:'Visita: '+c.Nome,startTime:isoL(s),endTime:isoL(q),location:loc,colorId:AG.visita.cor,useDefaultReminders:false,overrideReminders:[{method:'email',minutes:Math.max(0,Math.min(1440,Math.floor((s-Date.now())/6e4)-3))},{method:'popup',minutes:60}],description:`Imóvel: ${im.nome}\nCliente: ${c.Nome}, ${c.Telefone}\nConfirmar por e-mail e WhatsApp.`})),g=z.event||z;ev=[...(ev||[]),{summary:'Visita: '+c.Nome,location:loc,colorId:AG.visita.cor,htmlLink:g.htmlLink,start:{dateTime:s.toISOString()},end:{dateTime:q.toISOString()}}];changed('agenda')}catch(x){ag=calErro(x,true)}});
   if(k){re();toast(ag?'Visita salva no CRM, mas não na agenda. '+ag:'Visita marcada no CRM e na sua agenda.')}}}
 
@@ -1731,42 +1761,43 @@ async function montaMeu(x,bytes,o){const[L]=await Promise.all([pdfLib(),fontesB(
     let y=176+Math.max(70,(ar-(nome?40:0)-ls.length*94-mt.length*46-(rc.length?rc.length*43+30:0))/2+20);if(nome){tx_(c,'Preparado para',80,y,'600 32px'+FSB,'#8a5a1a');y+=88}else y+=40;for(const l of ls){tx_(c,l,78,y,'600 92px '+SEB,'#14110f');y+=94}y-=22;for(const l of mt){tx_(c,l,80,y,'400 36px'+FSB,'#5d554d');y+=46}
     if(rc.length){y+=26;c.fillStyle=OUB;c.fillRect(80,y-30,4,rc.length*43);for(const l of rc){tx_(c,l,108,y,'400 30px'+FSB,'#2b2622');y+=43}}return peB(c,32,H-332,W-64)});
   const pg=d.insertPage(0,[pw,PH]),k=pw/W;pg.drawImage(await d.embedJpg(await bytesC(A.c)),{x:0,y:0,width:pw,height:PH});for(const[a,b,w,h,u]of A.r)linkP(L,d,pg,[a*k,PH-(b+h)*k,w*k,h*k],u);
-  if(o.rodape&&nome){const f=await d.embedFont('Helvetica'),s=`Preparado para ${nome} por Artur Constante, (21) 97255-8848`;d.getPages().slice(1).forEach(q=>{if(q.getRotation().angle)return;const b=q.getCropBox(),t=Math.max(7,Math.min(11,b.width/75)),w=f.widthOfTextAtSize(s,t);q.drawRectangle({x:b.x+b.width/2-w/2-8,y:b.y+6,width:w+16,height:t+8,color:L.rgb(1,1,1),opacity:.86});q.drawText(s,{x:b.x+b.width/2-w/2,y:b.y+11,size:t,font:f,color:L.rgb(.25,.22,.2)})})}
+  if(o.rodape&&nome){const f=await d.embedFont('Helvetica'),s=`Preparado para ${nome} por Artur Constante, (21) 98331-5202`;d.getPages().slice(1).forEach(q=>{if(q.getRotation().angle)return;const b=q.getCropBox(),t=Math.max(7,Math.min(11,b.width/75)),w=f.widthOfTextAtSize(s,t);q.drawRectangle({x:b.x+b.width/2-w/2-8,y:b.y+6,width:w+16,height:t+8,color:L.rgb(1,1,1),opacity:.86});q.drawText(s,{x:b.x+b.width/2-w/2,y:b.y+11,size:t,font:f,color:L.rgb(.25,.22,.2)})})}
   return new Blob([await d.save()],{type:'application/pdf'})}
 const paraC={nome:'',valor:500000,recado:'',rodape:false,id:''},b64=b=>{let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)},db64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const meusP=new Map,tamP=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1).replace('.',',')+' MB',arqP=t=>(t+(paraC.nome?' - '+paraC.nome:'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .-]/g,' ').replace(/ +/g,' ').trim()+'.pdf';
 const erroA=e=>e?.codigo==='PEDIDO'&&/desconhecido/i.test(e.message)?'Para guardar PDFs, falta atualizar o código da planilha.':e?.message||'Não deu certo. Tente de novo.';
 async function bytesMeu(x){if(!meusP.has(x.arq))meusP.set(x.arq,db64((await HUB.api('arq_ler',{id:x.arq})).dados));return meusP.get(x.arq)}
-let edB=null;async function geraEdu(b,enviar){const g=b.closest('[data-q]'),q=GUIA.find(z=>z.k===g.dataset.q),x=q?null:S.config.find(z=>z.id===g.dataset.q),t=q?q.t:x.nome,box=g.querySelector('.sai');if(!q&&!x)return;
+let edB=null,edTema='';async function geraEdu(b,enviar){const kq=b.dataset.g||b.closest('[data-q]')?.dataset.q,q=GUIA.find(z=>z.k===kq),x=q?null:S.config.find(z=>z.id===kq),t=q?q.t:x?.nome;if(!q&&!x)return;
   await ocupaE(b,async()=>{let B;try{if(q)B=await montaGuia(q,paraC);else{const by=await bytesMeu(x);try{B=await montaMeu(x,by,paraC)}catch(e){B=new Blob([by],{type:'application/pdf'});toast('Este PDF é protegido e não aceita a abertura. Saiu só com o nome do cliente no arquivo.')}}}catch(e){toast(erroA(e));return false}
    const n=arqP(t),f=new File([B],n,{type:'application/pdf'}),c=paraC.id&&cliP(paraC.id),tl=c?fone(c.Telefone):'';
    if(enviar){try{await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return;baixa(B,n)}}else baixa(B,n);
-   const m=`Olá${paraC.nome?', '+paraC.nome.split(' ')[0]:''}! Aqui é o Artur Constante. Separei este material para você: ${t}. Qualquer dúvida, é só me chamar.`;
-   pb.querySelectorAll('.sai').forEach(z=>z.innerHTML='');box.innerHTML=`<p><b>Pronto:</b> ${esc(n)}</p><div class="row"><a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${tl.length>9?tl:''}?text=${encodeURIComponent(m)}">${tl.length>9?'Abrir a conversa com '+esc(pn(c)):'Abrir o WhatsApp'}</a></div><p class="mut">Depois é só anexar o PDF na conversa.</p>`;return true})}
+   if(!enviar)toast('PDF baixado: '+n);return true})}
 const ocupaE=async(b,f)=>{const s=b.textContent;b.disabled=true;b.textContent=b.dataset.e==='x'?'Excluindo':'Montando';try{await f()}catch(e){toast(erroA(e))}finally{b.disabled=false;b.textContent=s}};
 const podeS=()=>{try{return!!navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]})}catch{return false}};
-const itemE=(k,t,s,ex='')=>`<li data-q="${esc(k)}"><div class="x">${t}<span class="mut">${s}</span><div class="row"><button type="button" class="btn go" data-e="b">Baixar PDF</button>${podeS()?'<button type="button" class="btn" data-e="s">Compartilhar</button>':''}${ex}</div><div class="sai" role="status"></div></div></li>`;
+const itemE=(k,t,s,ex='')=>`<li data-q="${esc(k)}" data-arq><div class="x">${t}<span class="mut">${s}</span><div class="row"><button type="button" class="btn go" data-e="b">Baixar PDF</button>${podeS()?'<button type="button" class="btn" data-e="s">Compartilhar</button>':''}${ex}</div><div class="sai" role="status"></div></div></li>`;
+const arqE=x=>itemE(x.id,`<b>${esc(x.nome)}</b>`,tamP(x.tam||0),'<button type="button" class="btn alt" data-e="r">Renomear</button><button type="button" class="btn alt" data-e="x">Excluir</button>');
+const temaE=q=>`<li class="tema"><div class="x"><b>${q.t}</b><span class="mut">${q.r}</span><div class="row"><button type="button" class="btn go" data-g="${q.k}" data-e="b">Baixar guia pronto</button><button type="button" class="btn alt" data-g="${q.k}" data-e="t">Copiar resumo</button></div><div class="sai" data-gs="${q.k}" role="status"></div>${HUB?`<h4>Seus arquivos deste tema</h4><ul class="list" data-t="${q.k}"></ul><div class="up" data-u="${q.k}"></div><button type="button" class="btn" data-sobe="${q.k}">Subir arquivo</button>`:''}</div></li>`;
+const formSobe=(nm,f)=>`<form class="sobe"><label>Nome do arquivo${f?` <span class="mut">(${esc(f.name)}, ${tamP(f.size)})</span>`:''}<input name="n" maxlength="80" required value="${esc(nm)}"></label><div class="row"><button class="btn go">${f?'Salvar no Drive':'Salvar nome'}</button><button type="button" class="btn alt" data-nao>Cancelar</button></div><p class="late" role="alert"></p></form>`;
 const zapG=q=>{const g=GUIAS.find(z=>z[0]===q.t);return(paraC.nome?`Olá, ${paraC.nome.split(' ')[0]}!\n\n`:'')+g[1]+'\n\nArtur Constante, CRECI 58.783\n'+MEU.link};
-P.edu={t:'Educação',dep:['config','crm'],h:()=>`<p class="mut">Escolha o material, digite o nome do cliente e baixe o PDF pronto para enviar, com a sua marca.</p>
+P.edu={t:'Educação',dep:['config','crm'],h:()=>`<p class="mut">Cada tema guarda os seus arquivos. Digite o nome do cliente e baixe o PDF já com o nome dele.</p>
  <section id="edp"><h3>Para quem é?</h3><label>Nome do cliente<input id="e1" maxlength="50" list="edl" autocomplete="off" placeholder="Digite ou escolha" value="${esc(paraC.nome)}"></label><datalist id="edl"></datalist><label>Valor do imóvel nos exemplos<input id="e2" inputmode="numeric" value="${b0(paraC.valor)}"></label><label>Recado para o cliente (opcional)<textarea id="e3" maxlength="400" style="min-height:72px" placeholder="Ex.: Fred, separei este guia porque você perguntou sobre a entrada.">${esc(paraC.recado)}</textarea></label></section>
- <h3>Guias prontos</h3><ul class="list">${GUIA.map(q=>itemE(q.k,`<b>${q.t}</b>`,q.r,'<button type="button" class="btn alt" data-e="t">Copiar resumo</button>')).join('')}</ul>
- <h3>Meus PDFs</h3><p class="mut">Suba apresentações, tabelas e materiais seus. Cada um sai com uma página de abertura no nome do cliente; o resto do arquivo não muda.</p>${HUB?`<div class="row"><button type="button" class="btn" id="esb">Subir PDF</button><input type="file" id="esf" accept="application/pdf,.pdf" multiple hidden></div><p class="mut" id="esm" role="status"></p><ul class="list" id="esl"></ul><label class="chk"><input type="checkbox" id="e4" ${paraC.rodape?'checked':''}>Colocar o nome também no rodapé das páginas</label>`:'<p>Os PDFs ficam guardados no seu Google Drive. Use esta parte em constante.pro.</p>'}
+ <h3>Temas</h3><ul class="list">${GUIA.map(temaE).join('')}</ul>
+ <h3>Outros materiais</h3><p class="mut">Arquivos que não são de um tema só. Com o nome do cliente digitado acima, cada PDF sai com uma página de abertura para ele; o resto do arquivo não muda.</p>${HUB?`<ul class="list" data-t="" id="esl"></ul><div class="up" data-u=""></div><div class="row"><button type="button" class="btn" data-sobe="">Subir arquivo</button><input type="file" id="esf" accept="application/pdf,.pdf" hidden></div><p class="mut" id="esm" role="status"></p><label class="chk"><input type="checkbox" id="e4" ${paraC.rodape?'checked':''}>Colocar o nome também no rodapé das páginas</label>`:'<p>Os PDFs ficam guardados no seu Google Drive. Use esta parte em constante.pro.</p>'}
  <details style="margin-top:18px"><summary>Links e textos meus</summary><div id="bil"></div>${bibH()}</details>`,
  on(){bibOn('edu');const bb=pb.onclick;
   $('#e1').oninput=e=>{paraC.nome=e.target.value.trim().replace(/\s+/g,' ');const c=ativos().find(z=>z.Nome===e.target.value);paraC.id=c?c.ID:'';if(c){paraC.nome=pn(c);const v=nu(c['Valor máximo']);if(v>=50000){paraC.valor=v;$('#e2').value=b0(v)}}};
   $('#e1').onchange=e=>{if(paraC.id)e.target.value=paraC.nome};
   $('#e2').oninput=e=>{const n=SITE.num(e.target.value.slice(0,16));e.target.value=n?b0(n):'';paraC.valor=n>=50000?n:500000};$('#e2').onblur=e=>{e.target.value=b0(paraC.valor)};$('#e3').oninput=e=>{paraC.recado=e.target.value.trim()};
-  if(HUB){$('#e4').onchange=e=>{paraC.rodape=e.target.checked};$('#esb').onclick=()=>$('#esf').click();$('#esf').onchange=e=>{const l=[...e.target.files];e.target.value='';this.sobe(l)}}
-  pb.onclick=async e=>{const b=e.target.closest('[data-e]');if(!b)return bb(e);const k=b.closest('[data-q]').dataset.q,a=b.dataset.e,x=S.config.find(z=>z.id===k);
+  if(HUB){$('#e4').onchange=e=>{paraC.rodape=e.target.checked};$('#esf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=pb.querySelector(`[data-u="${edTema}"]`);if(!u)return;u.innerHTML=formSobe(f.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').trim().slice(0,80),f);const fm=u.querySelector('form');fm.n.select();fm.onsubmit=async ev=>{ev.preventDefault();const nm=fm.n.value.trim().slice(0,80);if(!nm)return;const bt=fm.querySelector('.btn.go');bt.disabled=true;bt.textContent='Enviando';const er=await this.sobe(f,nm,edTema);if(er){fm.querySelector('.late').textContent=er;bt.disabled=false;bt.textContent='Salvar no Drive'}else u.innerHTML=''}}}
+  pb.onclick=async e=>{const sb=e.target.closest('[data-sobe]'),no=e.target.closest('[data-nao]');if(no){no.closest('.up,.sai').innerHTML='';return}if(sb){edTema=sb.dataset.sobe;$('#esf').click();return}
+   const b=e.target.closest('[data-e]');if(!b)return bb(e);const k=b.dataset.g||b.closest('[data-q]').dataset.q,a=b.dataset.e,x=S.config.find(z=>z.id===k);
    if(a==='b'||a==='s')return geraEdu(b,a==='s');if(a==='t')return copiaT(zapG(GUIA.find(z=>z.k===k)));
-   if(a==='r'&&x){const n=prompt('Nome do material',x.nome)?.trim();if(n)await save('config',{...x,nome:n.slice(0,80)});return}
+   if(a==='r'&&x){const box=b.closest('[data-q]').querySelector('.sai');box.innerHTML=formSobe(x.nome);const fm=box.querySelector('form');fm.n.select();fm.onsubmit=async ev=>{ev.preventDefault();const n=fm.n.value.trim().slice(0,80);if(!n)return;HUB.api('arq_renomear',{id:x.arq,nome:n}).catch(()=>{});if(await save('config',{...x,nome:n})!==false){box.innerHTML='';P.edu.up();toast('Nome trocado.')}};return}
    if(a==='x'&&x){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar exclusão';setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='Excluir'}},4000);return}
     await ocupaE(b,async()=>{try{await HUB.api('arq_apagar',{id:x.arq})}catch(er){toast(erroA(er));return false}meusP.delete(x.arq);if(S.config.some(z=>z.id===x.id))await del('config',x.id);return true})}}},
- async sobe(l){const m=$('#esm'),b=$('#esb');b.disabled=true;let ok=0;const er=[];
-  for(const f of l){const nm=f.name.replace(/\.pdf$/i,'').replace(/[_]+/g,' ').trim().slice(0,80)||'Material';if($('#esm'))m.textContent=`Enviando ${nm} (${tamP(f.size)})`;
-   try{if(f.size>15728640)throw Error('passa de 15 MB');const by=new Uint8Array(await f.arrayBuffer());if(!/%PDF-/.test(String.fromCharCode(...by.subarray(0,1024))))throw Error('não é um PDF');const r=await HUB.api('arq_subir',{nome:nm,dados:b64(by)});meusP.set(r.id,by);if(await save('config',{id:'edupdf-'+uid(),tipo:'edupdf',nome:nm,arq:r.id,tam:f.size,em:Date.now()})===false)throw Error('não consegui salvar na lista');ok++}catch(e){er.push(nm+': '+erroA(e))}}
-  b.disabled=false;m.textContent=er.join('. ');if(ok)toast(ok>1?ok+' PDFs guardados no seu Drive.':'PDF guardado no seu Drive.')},
- up(){bibUp('edu');const d=$('#edl');if(!d)return;d.innerHTML=ativos().map(c=>`<option value="${esc(c.Nome)}">`).join('');const u=$('#esl');if(u&&!u.querySelector('[aria-busy=true],:disabled'))u.innerHTML=bib('edupdf').map(x=>itemE(x.id,`<b>${esc(x.nome)}</b>`,tamP(x.tam||0),'<button type="button" class="btn alt" data-e="r">Renomear</button><button type="button" class="btn alt" data-e="x">Excluir</button>')).join('')}};
+ async sobe(f,nm,tema){
+   try{if(f.size>15728640)throw Error('passa de 15 MB');const by=new Uint8Array(await f.arrayBuffer());if(!/%PDF-/.test(String.fromCharCode(...by.subarray(0,1024))))throw Error('não é um PDF');const r=await HUB.api('arq_subir',{nome:nm,dados:b64(by)});meusP.set(r.id,by);if(await save('config',{id:'edupdf-'+uid(),tipo:'edupdf',nome:nm,arq:r.id,tam:f.size,em:Date.now(),tema:tema||''})===false)throw Error('não consegui salvar na lista');toast('Arquivo guardado no seu Drive.');return ''}catch(e){return 'Não subiu: '+erroA(e)}},
+ up(){bibUp('edu');const d=$('#edl');if(!d)return;d.innerHTML=ativos().map(c=>`<option value="${esc(c.Nome)}">`).join('');const ks=GUIA.map(q=>q.k);pb.querySelectorAll('ul[data-t]').forEach(u=>{if(u.querySelector('[aria-busy=true],:disabled,form'))return;const t=u.dataset.t,l=bib('edupdf').filter(x=>t?x.tema===t:!ks.includes(x.tema));u.innerHTML=l.length?l.map(arqE).join(''):(t?'<li class="vazio"><span class="mut">Nenhum arquivo ainda.</span></li>':'')})}};
 
 /* simulação ligada ao cliente */
 let simC='';
@@ -2293,6 +2324,7 @@ mains();head();size();{let f=0;try{f=localStorage.getItem('estacao-botoes')==='0
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
               <div style="display:flex;align-items:center;gap:8px"><span id="ag-list-title" style="font-size:13px;font-weight:700;color:#111827"></span><span id="ag-list-count" style="font-size:10px;background:#EEF1F4;color:#1E3A52;border:1px solid #D6DEE5;border-radius:20px;padding:2px 8px;font-weight:600"></span></div>
               <div style="display:flex;gap:8px">
+                <button class="bs" style="padding:5px 10px;font-size:11px" onclick="lerGoogleAgenda(agCalYear,agCalMonth,true);sincronizarSilenciosamente()">Atualizar</button>
                 <select class="fsel" id="ag-filter-status" onchange="renderAgendaList()" style="font-size:11.5px"><option value="">Todos os status</option><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="cancelada">Cancelada</option><option value="remarcada">Remarcada</option></select>
                 <button class="bs" style="padding:5px 10px;font-size:11px" onclick="agSelectedDate=null;document.getElementById('ag-filter-status').value='';renderAgendaList();renderAgCal()">Ver todas</button>
               </div>
@@ -3361,7 +3393,7 @@ async function apiGoogle(acao, dados){
   const url = apiUrl();
   if(!url) throw new Error('O CRM ainda não foi conectado ao Google.');
   const corte = new AbortController();
-  const relogio = setTimeout(function(){ corte.abort(); }, 90000);
+  const relogio = setTimeout(function(){ corte.abort(); }, /^arq_/.test(acao) ? 300000 : 90000);
   let texto;
   try{
     // text/plain evita a consulta prévia do navegador, que o Apps Script não responde
@@ -3422,7 +3454,7 @@ let visitas=[
 let currentId=null,kCurrentId=null,currentImId=null,currentAgId=null,editingId=null,dragId=null,activeFilters={};
 let currentTags=[],selType_='Ligação';
 let imEditId=null,imCurrentCat='pronto';
-let agEditId=null,agCalYear=2026,agCalMonth=4,agSelectedDate=null;
+let agEditId=null,agCalYear=new Date().getFullYear(),agCalMonth=new Date().getMonth(),agSelectedDate=null;
 let selectedIds=new Set(),exclSelectedIds=new Set();
 let descarteLeadId=null,descarteMotivo=null,descarteRecontato=null;
 let sortCol=null,sortDir=1;
@@ -5551,6 +5583,42 @@ function copyExclNumbers(){const nums=[...exclSelectedIds].map(id=>{const l=excl
 function clearExcluidos(){if(!excluidos.length)return;if(!confirm('Limpar toda a lista permanentemente?'))return;const idsParaExcluir=excluidos.map(l=>l.id);excluidos=[];exclSelectedIds.clear();renderExcluidos();updateExclBadge();gsSaveLeads();Promise.all(idsParaExcluir.map(id=>gsDeleteRow('clientes',id)));}
 
 // ── AGENDA ──
+// Compromissos do Google Agenda, mostrados junto com as visitas do CRM.
+let gEventos = {}, gLido = {}, gErro = '';
+const isoLocal = function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function agRedesenha(){ renderAgendaList(); renderAgCal(); updateAgKpis(); renderMobileAgenda(); atualizarBadgesMobile(); }
+function enderecoIm(id){ const im = imoveis.find(function(x){ return x.id === id; }); return im ? [im.end, im.bairro].filter(Boolean).join(', ') : ''; }
+function avancaParaVisita(v){
+  const l = leads.find(function(x){ return x.id === v.clienteId; });
+  if(v.finalidade !== 'visita' || v.status !== 'agendada' || !l || !['novo','apres'].includes(l.stage)) return;
+  l.stage = 'visita'; l.historico.unshift({ d: today(), t: 'Visita agendada' }); gsSaveLeads();
+}
+async function lerGoogleAgenda(ano, mes, forcar){
+  const k = ano + '-' + mes;
+  if(!tokenSessao() || (gLido[k] && !forcar && Date.now() - gLido[k] < 120000)) return;
+  gLido[k] = Date.now();
+  try{
+    const ate = new Date(ano, mes + 2, 1), r = await apiGoogle('agenda_ler', { de: isoLocal(new Date(ano, mes, 1)) + 'T00:00:00', ate: isoLocal(ate) + 'T00:00:00' });
+    gEventos[k] = textoSeguro(r.events || []); gErro = '';
+  }catch(e){ delete gLido[k]; gErro = e.message; }
+  renderAgendaList(); renderAgCal(); renderMobileAgenda();
+}
+// um por compromisso, sem repetir o que já aparece como visita
+function googleSoltos(){
+  const vistos = {}, l = [];
+  Object.keys(gEventos).forEach(function(k){ gEventos[k].forEach(function(e){
+    if(!e.start) return;
+    const tudo = !!e.start.date, d0 = tudo ? null : new Date(e.start.dateTime), dia = tudo ? e.start.date : isoLocal(d0);
+    const hora = tudo ? '' : String(d0.getHours()).padStart(2,'0') + ':' + String(d0.getMinutes()).padStart(2,'0'), chave = (e.htmlLink || '') + dia + hora + e.summary;
+    if(vistos[chave]) return; vistos[chave] = true;
+    if(visitas.some(function(v){ if(e.visita) return v.id === e.visita; const c = leads.find(function(x){ return x.id === v.clienteId; }); return v.data === dia && v.hora === hora && c && (e.summary || '').includes(c.nome); })) return;
+    l.push({ data: dia, hora: hora, titulo: e.summary || 'Sem título', local: e.location || '', link: /^https:\/\/(www|calendar)\.google\.com\//.test(e.htmlLink || '') ? e.htmlLink : '' });
+  }); });
+  return l;
+}
+function cartaoGoogle(e){
+  return '<div class="fu-card" style="border-left:3px solid #B57A35"><div class="fu-icon" style="background:#FBF3E8"><span style="font-size:16px">📅</span></div><div class="fu-info"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="fu-lead">'+e.titulo+'</span><span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:#FBF3E8;color:#8A5A1A">Google Agenda</span></div><div class="fu-detail">⏰ '+(e.hora||'Dia todo')+'</div>'+(e.local?'<div class="fu-detail">📍 '+e.local+'</div>':'')+(e.link?'<div class="fu-actions"><a class="fu-btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+e.link+'">Abrir no Google</a></div>':'')+'</div></div>';
+}
 function agStatusCfg(s){return{agendada:{label:'Agendada',bg:'#EEF1F4',color:'#1E3A52',border:'#D6DEE5'},realizada:{label:'Realizada',bg:'#F3F4F6',color:'#374151',border:'#D1D5DB'},cancelada:{label:'Cancelada',bg:'#FEF2F2',color:'#DC2626',border:'#FECACA'},remarcada:{label:'Remarcada',bg:'#F3F4F6',color:'#4B5563',border:'#D1D5DB'}}[s]||{label:s,bg:'#F3F4F6',color:'#6B7280',border:'#E5E7EB'};}
 let sortImCol=null,sortImDir=1;
 function sortImoveis(col){
@@ -5596,7 +5664,7 @@ function agendarVisitaParaCliente(id){
 
 function openAgendaForm(id){agEditId=id;document.getElementById('ag-form-title').textContent=id?'Editar Visita':'Agendar Visita';document.getElementById('ag-cliente').innerHTML=leads.map(l=>`<option value="${l.id}">${l.nome}</option>`).join('');document.getElementById('ag-imovel').innerHTML=`<option value="">— Selecionar —</option>`+imoveis.map(im=>`<option value="${im.id}">${im.cat==='pronto'&&im.codigo?'['+im.codigo+'] ':''} ${im.nome} · ${im.bairro}</option>`).join('');if(id){const v=visitas.find(x=>x.id===id);if(!v)return;document.getElementById('ag-cliente').value=v.clienteId;document.getElementById('ag-imovel').value=v.imovelId||'';document.getElementById('ag-data').value=v.data;document.getElementById('ag-hora').value=v.hora;document.getElementById('ag-tipo').value=v.tipo;document.getElementById('ag-status').value=v.status;document.getElementById('ag-local').value=v.local||'';document.getElementById('ag-obs').value=v.obs||'';}else{document.getElementById('ag-data').value=agSelectedDate||TODAY_ISO;document.getElementById('ag-hora').value='09:00';document.getElementById('ag-tipo').value='presencial';document.getElementById('ag-status').value='agendada';document.getElementById('ag-local').value='';document.getElementById('ag-obs').value='';}openModal('modal-agenda-form');}
 function saveAgenda(){const clienteId=parseInt(document.getElementById('ag-cliente').value);const data=document.getElementById('ag-data').value;const hora=document.getElementById('ag-hora').value;if(!clienteId||!data||!hora){alert('Cliente, data e horário são obrigatórios.');return;}  const fin=document.getElementById('ag-finalidade');
-  const v={id:agEditId||Date.now(),clienteId,imovelId:parseInt(document.getElementById('ag-imovel').value)||null,data,hora,tipo:document.getElementById('ag-tipo').value,finalidade:fin?fin.value:'visita',status:document.getElementById('ag-status').value,local:document.getElementById('ag-local').value.trim(),obs:document.getElementById('ag-obs').value.trim()};if(agEditId){const idx=visitas.findIndex(x=>x.id===agEditId);visitas[idx]=v;}else visitas.push(v);closeModal('modal-agenda-form');renderAgendaList();renderAgCal();updateAgKpis();gsSaveVisitas().catch(e=>console.error('Sheets sync error:',e));if(typeof renderMobileAgenda==='function')renderMobileAgenda();if(typeof atualizarBadgesMobile==='function')atualizarBadgesMobile();}
+  const v={id:agEditId||Date.now(),clienteId,imovelId:parseInt(document.getElementById('ag-imovel').value)||null,data,hora,tipo:document.getElementById('ag-tipo').value,finalidade:fin?fin.value:'visita',status:document.getElementById('ag-status').value,local:document.getElementById('ag-local').value.trim()||enderecoIm(parseInt(document.getElementById('ag-imovel').value)),obs:document.getElementById('ag-obs').value.trim()};if(agEditId){const idx=visitas.findIndex(x=>x.id===agEditId);visitas[idx]=v;}else{visitas.push(v);avancaParaVisita(v);}closeModal('modal-agenda-form');renderAgendaList();renderAgCal();updateAgKpis();gsSaveVisitas().catch(e=>console.error('Sheets sync error:',e));if(typeof renderMobileAgenda==='function')renderMobileAgenda();if(typeof atualizarBadgesMobile==='function')atualizarBadgesMobile();}
 function deleteAgenda(id){if(!confirm('Excluir esta visita?'))return;visitas=visitas.filter(x=>x.id!==id);closeModal('modal-agenda-detail');renderAgendaList();renderAgCal();updateAgKpis();if(typeof renderMobileAgenda==='function')renderMobileAgenda();if(typeof atualizarBadgesMobile==='function')atualizarBadgesMobile();gsDeleteRow('visitas',id);}
 function editAgenda(id){
   closeModal('modal-agenda-detail');
@@ -5621,17 +5689,17 @@ function editAgenda(id){
 }
 function openAgendaDetail(id){const v=visitas.find(x=>x.id===id);if(!v)return;currentAgId=id;const l=leads.find(x=>x.id===v.clienteId);const im=imoveis.find(x=>x.id===v.imovelId);const sc=agStatusCfg(v.status);document.getElementById('agd-title').textContent=l?l.nome:'Visita';  const finalidadeLabel={'visita':'🏠 Visita ao imóvel','reuniao':'🤝 Reunião','assinatura':'📝 Assinatura de contrato','followup':'📞 Follow-up'}[v.finalidade]||'—';
   const flds=[['Cliente',l?l.nome:'—'],['Telefone',l?l.tel:'—'],['Imóvel',im?im.nome:'—'],['Finalidade',finalidadeLabel],['Data',v.data.split('-').reverse().join('/')],['Horário',v.hora],['Tipo',v.tipo==='presencial'?'🏠 Presencial':'💻 Virtual'],['Local',v.local||'—'],['Obs.',v.obs||'—']];document.getElementById('agd-fields').innerHTML=flds.map(([k,val])=>`<div class="d-field"><label>${k}</label><span>${val}</span></div>`).join('');document.getElementById('agd-actions').innerHTML=`<span style="font-size:10.5px;font-weight:700;padding:4px 12px;border-radius:20px;background:${sc.bg};color:${sc.color};border:1px solid ${sc.border}">${sc.label}</span>${l?`<button class="bp" style="background:#374151;box-shadow:none;font-size:11px;padding:6px 12px" onclick="window.open('https://wa.me/55${l.tel.replace(/\D/g,'')}?text='+encodeURIComponent('Olá ${l.nome}, tudo bem?'))">WhatsApp</button>`:''}<select style="font-size:11px;border:1px solid #E5E7EB;border-radius:7px;padding:5px 10px;outline:none;background:#fff" onchange="changeAgStatus(${id},this.value)"><option value="">Alterar status...</option><option value="agendada">Agendada</option><option value="realizada">Realizada</option><option value="cancelada">Cancelada</option><option value="remarcada">Remarcada</option></select>`;openModal('modal-agenda-detail');}
-function changeAgStatus(id,st){if(!st)return;const v=visitas.find(x=>x.id===id);if(!v)return;v.status=st;closeModal('modal-agenda-detail');renderAgendaList();renderAgCal();updateAgKpis();}
+function changeAgStatus(id,st){if(!st)return;const v=visitas.find(x=>x.id===id);if(!v)return;v.status=st;closeModal('modal-agenda-detail');agRedesenha();gsSaveVisitas();}
 function updateAgKpis(){const t=document.getElementById('ag-k-total');const h=document.getElementById('ag-k-hoje');const r=document.getElementById('ag-k-real');const c=document.getElementById('ag-k-canc');const ba=document.getElementById('badge-agenda');if(t)t.textContent=visitas.length;if(h)h.textContent=visitas.filter(v=>v.data===TODAY_ISO).length;if(r)r.textContent=visitas.filter(v=>v.status==='realizada').length;if(c)c.textContent=visitas.filter(v=>v.status==='cancelada').length;if(ba)ba.textContent=visitas.filter(v=>v.status==='agendada').length||'0';}
-function renderAgendaList(){const filterStatus=(document.getElementById('ag-filter-status')||{}).value||'';let list=agSelectedDate?visitas.filter(v=>v.data===agSelectedDate):[...visitas];if(filterStatus)list=list.filter(v=>v.status===filterStatus);list.sort((a,b)=>a.data.localeCompare(b.data)||a.hora.localeCompare(b.hora));  const titleEl=document.getElementById('ag-list-title');const countEl=document.getElementById('ag-list-count');
+function renderAgendaList(){if(g('view-agenda').classList.contains('active'))lerGoogleAgenda(agCalYear,agCalMonth);const filterStatus=(document.getElementById('ag-filter-status')||{}).value||'';let list=agSelectedDate?visitas.filter(v=>v.data===agSelectedDate):[...visitas];if(filterStatus)list=list.filter(v=>v.status===filterStatus);const gs=filterStatus?[]:googleSoltos().filter(e=>agSelectedDate?e.data===agSelectedDate:e.data>=TODAY_ISO);const nG=gs.length;list=list.concat(gs.map(e=>({gx:e,data:e.data,hora:e.hora})));list.sort((a,b)=>a.data.localeCompare(b.data)||a.hora.localeCompare(b.hora));  const titleEl=document.getElementById('ag-list-title');const countEl=document.getElementById('ag-list-count');
   if(agSelectedDate){const[y,m,d]=agSelectedDate.split('-');if(titleEl)titleEl.textContent=`${d}/${m}/${y}`;}
-  else{if(titleEl)titleEl.textContent='Todas as visitas';}
-  if(countEl)countEl.textContent=list.length+' visita'+(list.length!==1?'s':'');const el=document.getElementById('ag-list');const empty=document.getElementById('ag-empty');if(!list.length){if(el)el.innerHTML='';if(empty)empty.style.display='block';return;}if(empty)empty.style.display='none';const grouped={};list.forEach(v=>{if(!grouped[v.data])grouped[v.data]=[];grouped[v.data].push(v);});if(el)el.innerHTML=Object.entries(grouped).map(([date,vs])=>{const[y,m,d]=date.split('-');const isToday=date===TODAY_ISO;const dateLabel=isToday?`<span style="background:#1E3A52;color:#fff;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700">HOJE</span> ${d}/${m}/${y}`:`${d}/${m}/${y}`;const rows=vs.map(v=>{const l=leads.find(x=>x.id===v.clienteId);const im=imoveis.find(x=>x.id===v.imovelId);const sc=agStatusCfg(v.status);      const finCfg={'visita':{label:'🏠 Visita',bg:'#EEF1F4',color:'#1E3A52'},'reuniao':{label:'🤝 Reunião',bg:'#F3F4F6',color:'#4B5563'},'assinatura':{label:'📝 Assinatura',bg:'#F3F4F6',color:'#374151'},'followup':{label:'📞 Follow-up',bg:'#F3F4F6',color:'#4B5563'}}[v.finalidade]||{label:'📅 Agendamento',bg:'#F3F4F6',color:'#6B7280'};
+  else{if(titleEl)titleEl.textContent='Visitas e compromissos';}
+  if(countEl){const nV=list.length-nG;countEl.textContent=nV+' visita'+(nV!==1?'s':'')+(nG?' + '+nG+' do Google':'')+(gErro?' · Google Agenda fora do ar':'');}const el=document.getElementById('ag-list');const empty=document.getElementById('ag-empty');if(!list.length){if(el)el.innerHTML='';if(empty)empty.style.display='block';return;}if(empty)empty.style.display='none';const grouped={};list.forEach(v=>{if(!grouped[v.data])grouped[v.data]=[];grouped[v.data].push(v);});if(el)el.innerHTML=Object.entries(grouped).map(([date,vs])=>{const[y,m,d]=date.split('-');const isToday=date===TODAY_ISO;const dateLabel=isToday?`<span style="background:#1E3A52;color:#fff;border-radius:6px;padding:2px 8px;font-size:10px;font-weight:700">HOJE</span> ${d}/${m}/${y}`:`${d}/${m}/${y}`;const rows=vs.map(v=>{if(v.gx)return cartaoGoogle(v.gx);const l=leads.find(x=>x.id===v.clienteId);const im=imoveis.find(x=>x.id===v.imovelId);const sc=agStatusCfg(v.status);      const finCfg={'visita':{label:'🏠 Visita',bg:'#EEF1F4',color:'#1E3A52'},'reuniao':{label:'🤝 Reunião',bg:'#F3F4F6',color:'#4B5563'},'assinatura':{label:'📝 Assinatura',bg:'#F3F4F6',color:'#374151'},'followup':{label:'📞 Follow-up',bg:'#F3F4F6',color:'#4B5563'}}[v.finalidade]||{label:'📅 Agendamento',bg:'#F3F4F6',color:'#6B7280'};
       return`<div class="fu-card" style="cursor:pointer;border-left:3px solid ${sc.color}" onclick="openAgendaDetail(${v.id})"><div class="fu-icon" style="background:${finCfg.bg}"><span style="font-size:16px">${finCfg.label.split(' ')[0]}</span></div><div class="fu-info"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="fu-lead">${l?l.nome:'—'}</span><span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${finCfg.bg};color:${finCfg.color};border:1px solid ${finCfg.color}33">${finCfg.label}</span><span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:${sc.bg};color:${sc.color};border:1px solid ${sc.border}">${sc.label}</span></div><div class="fu-detail">⏰ ${v.hora}${im?' · '+im.nome+' — '+im.bairro:''}</div>${v.local?`<div class="fu-detail">📍 ${v.local}</div>`:''}<div class="fu-actions"><button class="fu-btn" onclick="event.stopPropagation();editAgenda(${v.id})">Editar</button><button class="fu-btn fu-btn-g" onclick="event.stopPropagation();changeAgStatus(${v.id},'realizada')">✓ Realizada</button><button class="fu-btn" style="color:#DC2626" onclick="event.stopPropagation();changeAgStatus(${v.id},'cancelada')">Cancelar</button></div></div></div>`;}).join('');return`<div style="margin-bottom:16px"><div style="font-size:11px;font-weight:700;color:#6B7280;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:8px">${dateLabel}</div>${rows}</div>`;}).join('');}
-function renderAgCal(){const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];const titleEl=document.getElementById('ag-cal-title');if(titleEl)titleEl.textContent=months[agCalMonth]+' '+agCalYear;const grid=document.getElementById('ag-cal-grid');if(!grid)return;const firstDay=new Date(agCalYear,agCalMonth,1).getDay();const daysInMonth=new Date(agCalYear,agCalMonth+1,0).getDate();let html='';for(let i=0;i<firstDay;i++)html+=`<div></div>`;for(let d=1;d<=daysInMonth;d++){const iso=`${agCalYear}-${String(agCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const count=visitas.filter(v=>v.data===iso).length;const isToday=iso===TODAY_ISO;const isSel=iso===agSelectedDate;let bg=isSel?'#1E3A52':isToday?'#EEF1F4':'transparent';let color=isSel?'#fff':isToday?'#1E3A52':'#374151';html+=`<div onclick="agSelectDate('${iso}')" style="text-align:center;padding:5px 2px;border-radius:7px;cursor:pointer;background:${bg};color:${color};font-weight:${isToday||isSel?'700':'400'};font-size:12px;position:relative">${d}${count?`<span style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:${isSel?'#fff':'#1E3A52'};display:block"></span>`:''}</div>`;}grid.innerHTML=html;}
+function renderAgCal(){const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];const titleEl=document.getElementById('ag-cal-title');if(titleEl)titleEl.textContent=months[agCalMonth]+' '+agCalYear;const grid=document.getElementById('ag-cal-grid');if(!grid)return;const firstDay=new Date(agCalYear,agCalMonth,1).getDay();const daysInMonth=new Date(agCalYear,agCalMonth+1,0).getDate();let html='';const gd={};googleSoltos().forEach(e=>{gd[e.data]=1;});for(let i=0;i<firstDay;i++)html+=`<div></div>`;for(let d=1;d<=daysInMonth;d++){const iso=`${agCalYear}-${String(agCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const count=visitas.filter(v=>v.data===iso&&v.status!=='cancelada').length||gd[iso];const isToday=iso===TODAY_ISO;const isSel=iso===agSelectedDate;let bg=isSel?'#1E3A52':isToday?'#EEF1F4':'transparent';let color=isSel?'#fff':isToday?'#1E3A52':'#374151';html+=`<div onclick="agSelectDate('${iso}')" style="text-align:center;padding:5px 2px;border-radius:7px;cursor:pointer;background:${bg};color:${color};font-weight:${isToday||isSel?'700':'400'};font-size:12px;position:relative">${d}${count?`<span style="position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:${isSel?'#fff':'#1E3A52'};display:block"></span>`:''}</div>`;}grid.innerHTML=html;}
 function agSelectDate(iso){agSelectedDate=agSelectedDate===iso?null:iso;renderAgCal();renderAgendaList();}
-function agCalPrev(){if(agCalMonth===0){agCalMonth=11;agCalYear--;}else agCalMonth--;renderAgCal();}
-function agCalNext(){if(agCalMonth===11){agCalMonth=0;agCalYear++;}else agCalMonth++;renderAgCal();}
+function agCalPrev(){if(agCalMonth===0){agCalMonth=11;agCalYear--;}else agCalMonth--;renderAgCal();lerGoogleAgenda(agCalYear,agCalMonth);}
+function agCalNext(){if(agCalMonth===11){agCalMonth=0;agCalYear++;}else agCalMonth++;renderAgCal();lerGoogleAgenda(agCalYear,agCalMonth);}
 
 // ── SIMULADOR ──
 let simTaxaCenario = 'padrao'; // 'otimista' | 'padrao' | 'conservador' | 'manual'
@@ -5798,19 +5866,17 @@ function salvarNovoAg(){
       data,hora,
       finalidade:nagFinalidade||'visita',
       tipo:gv('nag-tipo','presencial'),
-      status:'agendada',
-      local:gv('nag-local').trim(),
+      status:(nagEditId&&(visitas.find(x=>x.id===nagEditId)||{}).status)||'agendada',
+      local:gv('nag-local').trim()||enderecoIm(parseInt(gv('nag-imovel','0'))),
       obs:gv('nag-obs').trim(),
     };
     if(nagEditId){const idx=visitas.findIndex(x=>x.id===nagEditId);if(idx>-1)visitas[idx]=v;}
-    else visitas.push(v);
+    else{visitas.push(v);avancaParaVisita(v);}
     nagEditId=null;
     fecharNovoAg();
-    updateAgKpis();
-    if(g('view-agenda')&&g('view-agenda').classList.contains('active')){
-      renderAgendaList();renderAgCal();
-    }
-    alert('Agendamento salvo com sucesso!');
+    agRedesenha();
+    showSyncIndicator('⟳ Salvando no CRM e no Google Agenda...', true);
+    gsSaveVisitas();
   }catch(e){
     console.error('Erro em salvarNovoAg:',e);
     alert('Erro ao salvar: '+e.message);
@@ -6319,7 +6385,7 @@ function enviarFila(){
 async function despacharFila(){
   try{
     await new Promise(function(ok){ setTimeout(ok, 300); }); // junta alterações feitas em sequência
-    const falhas = [];
+    const falhas = []; let avisoAg = '';
     while(filaTamanho()){
       if(!tokenSessao()) throw new Error('Entre novamente para enviar as alterações.');
       const enviada = lerFila(), gravar = {}, excluir = {};
@@ -6329,6 +6395,7 @@ async function despacharFila(){
       });
       const resp = await apiGoogle('salvar', { gravar: gravar, excluir: excluir });
       falhas.push.apply(falhas, resp.falhas || []);
+      if((gravar.visitas || []).length || (excluir.visitas || []).length) avisoAg = resp.agenda ? (resp.agenda.erro ? 'erro' : 'ok') : 'falta';
       // tira da fila só o que foi enviado; o que mudou durante o envio segue na próxima volta
       const agora = lerFila();
       Object.keys(enviada).forEach(function(t){
@@ -6343,7 +6410,10 @@ async function despacharFila(){
       showSyncIndicator('⚠ '+falhas.length+' registro(s) não gravado(s): '+falhas[0].erro, false);
       return false;
     }
-    showSyncIndicator('✓ Salvo na planilha', true);
+    if(avisoAg === 'falta') showSyncIndicator('⚠ Salvo no CRM, mas não no Google Agenda: falta instalar o agenda.gs na planilha.', false);
+    else if(avisoAg === 'erro') showSyncIndicator('⚠ Salvo no CRM. O Google Agenda não respondeu agora; nova tentativa em alguns minutos.', false);
+    else showSyncIndicator(avisoAg ? '✓ Salvo no CRM e no Google Agenda' : '✓ Salvo na planilha', true);
+    if(avisoAg === 'ok') lerGoogleAgenda(agCalYear, agCalMonth, true);
     return true;
   }catch(e){
     console.error('Erro ao enviar à planilha:', e);
@@ -6888,7 +6958,7 @@ async function fazerLogout(){
   limparSessao();
   localStorage.removeItem('cvi_fila');
   limparCacheLocal();
-  leads = []; excluidos = []; imoveis = []; visitas = []; tarefas = []; ultimaLeitura = '';
+  leads = []; excluidos = []; imoveis = []; visitas = []; tarefas = []; ultimaLeitura = ''; gEventos = {}; gLido = {};
   recalcularBase();
   document.getElementById('mobile-app').style.display = 'none';
   LX.volta();
@@ -7012,11 +7082,13 @@ function renderMobileClientes(){
 }
 
 function renderMobileAgenda(){
-  var lista = visitas.slice().sort(function(a,b){ return (a.data+a.hora).localeCompare(b.data+b.hora); });
+  var secAg = document.getElementById('msec-agenda'); if(document.getElementById('mobile-app').style.display !== 'none' && secAg && secAg.classList.contains('active')){ var hj = new Date(); lerGoogleAgenda(hj.getFullYear(), hj.getMonth()); }
+  var lista = visitas.concat(googleSoltos().filter(function(e){ return e.data >= TODAY_ISO; }).map(function(e){ return { gx:e, data:e.data, hora:e.hora }; })).sort(function(a,b){ return (a.data+a.hora).localeCompare(b.data+b.hora); });
   var wrap = document.getElementById('m-ag-lista');
   if(!lista.length){ wrap.innerHTML = '<div class="mempty">Nenhuma visita agendada.</div>'; return; }
 
   function cardHTML(v){
+    if(v.gx){ var q = v.gx.data.split('-'); return '<div class="mcard"><div class="mcard-top"><div class="mcard-info"><div class="mcard-name">'+v.gx.titulo+'</div><div class="mcard-sub">'+q[2]+'/'+q[1]+'/'+q[0]+(v.hora?' às '+v.hora:', dia todo')+(v.gx.local?' · '+v.gx.local:'')+'</div></div><span class="mchip" style="background:#FBF3E8;color:#8A5A1A">Google</span></div>'+(v.gx.link?'<div class="mcard-actions"><a class="call" target="_blank" rel="noopener" href="'+v.gx.link+'">Abrir no Google</a></div>':'')+'</div>'; }
     var l = leads.find(function(x){ return x.id===v.clienteId; });
     var im = imoveis.find(function(x){ return x.id===v.imovelId; });
     var sc = agStatusCfg(v.status);
